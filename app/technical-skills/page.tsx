@@ -1,827 +1,705 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useMemo, useState } from "react";
 import { portfolioData } from "@/portfolioData";
-import { 
-  Network, 
-  Sun, 
-  Skull, 
-  Terminal, 
-  Search, 
-  Layers, 
-  Compass, 
-  Cpu, 
-  ShieldAlert, 
-  Info,
-  Sparkles,
-  GitBranch
+import {
+  Cpu,
+  Globe,
+  Cloud,
+  Shield,
+  Binary,
+  HardDrive,
+  Network,
+  Search,
+  CheckCircle2,
+  FolderGit2,
+  TrendingUp,
+  Target,
 } from "lucide-react";
-import gsap from "gsap";
 import { TacticalAudio } from "@/lib/utils";
 
-// Tactical skill descriptions and application mapping
-const SKILL_APPLICATIONS: Record<string, { role: string; project?: string; level: string }> = {
-  "Python": { role: "Forensic scripting, automated PCAP parsing, security tooling", project: "ByteShark", level: "Advanced" },
-  "C / C++": { role: "Low-level system programming, binary inspection, memory analysis", project: "Research", level: "Advanced" },
-  "JavaScript": { role: "Full-stack application development, Electron, React", project: "ByteShark / Veriscope", level: "Advanced" },
-  "Bash": { role: "Linux automation, CTF scripts, environment orchestration", project: "Cyber Pocket Lab", level: "Advanced" },
-  "C#": { role: "Desktop GUI development, Windows API integration", project: "CyberForensics Workstation", level: "Proficient" },
-  "Linux": { role: "Primary development OS, kernel analysis, server administration", project: "All Projects", level: "Expert" },
-  "Kali Linux": { role: "Offensive toolchain, penetration testing, CTF operations", project: "Security Labs", level: "Advanced" },
-  "Windows": { role: "Forensic host analysis, WPF workstations, registry inspection", project: "CyberForensics Workstation", level: "Proficient" },
-  "React": { role: "Interactive tactical UI, component architecture", project: "Veriscope / ByteShark", level: "Advanced" },
-  "Tailwind CSS": { role: "Tactical dark-mode styling, design token systems", project: "Portfolio / Veriscope", level: "Expert" },
-  "Electron": { role: "Cross-platform desktop application packaging", project: "ByteShark", level: "Proficient" },
-  ".NET 8": { role: "Modern desktop runtime, forensic tool manifest", project: "CyberForensics Workstation", level: "Proficient" },
-  "WPF": { role: "Windows Presentation Foundation desktop interface", project: "CyberForensics Workstation", level: "Proficient" },
-  "Docker": { role: "Containerized forensic tools, sandbox testing", project: "Infra", level: "Advanced" },
-  "Vercel": { role: "Production edge deployment and serverless pipelines", project: "Veriscope / Web", level: "Expert" },
-  "Model Context Protocol (MCP)": { role: "Anthropic certified architecture for AI tool integration", project: "Certified (9u9a6y9zzfzy)", level: "Certified" },
-  "NLP & Google AI Studio": { role: "Gemini API integration, intelligent security triage", project: "Cyber Pocket Lab", level: "Advanced" },
-  "Sliver C2": { role: "Golang-based adversary simulation & implant generation", project: "Red Team Lab", level: "Operational" },
-  "Havoc C2": { role: "Modern C2 framework with Demon agents", project: "Red Team Lab", level: "Operational" },
-  "Metasploit Framework (msfconsole)": { role: "Exploit execution, payload delivery, auxiliary scanning", project: "TryHackMe / CTFs", level: "Advanced" },
-  "Burp Suite": { role: "Web application penetration testing, request tampering", project: "CTFs & Audits", level: "Advanced" },
-  "Ghidra": { role: "NSA reverse-engineering suite, decompilation, binary triage", project: "Forensics", level: "Advanced" },
-  "Binary Ninja": { role: "Static & dynamic binary analysis, control-flow graphs", project: "Forensics", level: "Proficient" },
-  "Autopsy": { role: "Digital forensic investigation, timeline analysis, disk triage", project: "NFSU Academic Labs", level: "Advanced" },
-  "The Sleuth Kit (TSK)": { role: "Volume and file system analysis tools", project: "CyberForensics Workstation", level: "Advanced" },
-  "PhotoRec": { role: "Carving deleted files and forensic data recovery", project: "CyberForensics Workstation", level: "Advanced" },
-  "Steganography": { role: "Extracting hidden payloads in images, audio, and metadata", project: "The Hidden Bytes", level: "Specialist" },
-  "Wireshark": { role: "Deep packet inspection, protocol dissection", project: "ByteShark / SBT Cert", level: "Expert" },
-  "TCPDump": { role: "Command-line packet capture and network filtering", project: "SBT Network Analysis", level: "Advanced" },
-  "PCAP Analysis": { role: "Investigating mock compromised systems & attack vectors", project: "ByteShark", level: "Specialist" },
-  "ECDH & AES-256-GCM": { role: "Authenticated encryption, ephemeral key exchange", project: "Universal Share", level: "Architect" },
-  "OSINT": { role: "Open-source intelligence gathering and asset discovery", project: "SBT OSINT Certified", level: "Certified" },
+interface SkillDetail {
+  role: string;
+  project?: string;
+  level: string;
+}
+
+const SKILL_DETAILS: Record<string, SkillDetail> = {
+  Python: { role: "Forensic scripting, automated PCAP parsing, security tooling", project: "ByteShark", level: "Advanced" },
+  "C / C++": { role: "Low-level system programming, binary inspection, memory analysis", project: "ByteShark Npcap Addon", level: "Advanced" },
+  JavaScript: { role: "Full-stack web and desktop application development", project: "Veriscope / Portfolio", level: "Advanced" },
+  Bash: { role: "Linux automation, CTF tooling scripts, environment orchestration", project: "Cyber Pocket Lab", level: "Advanced" },
+  "C#": { role: "Windows desktop recovery tools, Win32 P/Invoke storage integration", project: "CyberForensics Workstation", level: "Proficient" },
+  Linux: { role: "Primary engineering OS, kernel inspection, container hosts", project: "All Projects", level: "Expert" },
+  "Kali Linux": { role: "Security auditing environment, forensic & CTF workflows", project: "Security Labs", level: "Advanced" },
+  Windows: { role: "Forensic host acquisition, WPF desktop apps, NTFS MFT inspection", project: "CyberForensics Workstation", level: "Proficient" },
+  React: { role: "Component-driven interfaces across web and Electron workstations", project: "ByteShark / The Hidden Bytes / Veriscope", level: "Advanced" },
+  "HTML5 / CSS3": { role: "Semantic structure, responsive grids, accessible layouts", project: "Web Platforms", level: "Expert" },
+  "Tailwind CSS": { role: "Responsive design systems and high-contrast dark UI", project: "Portfolio / Veriscope / The Hidden Bytes", level: "Expert" },
+  Vite: { role: "Fast client-side builds for SPA and Electron renderers", project: "ByteShark / The Hidden Bytes", level: "Advanced" },
+  Electron: { role: "Cross-platform desktop engineering with context-isolated IPC", project: "ByteShark", level: "Proficient" },
+  ".NET 8": { role: "Self-contained native Windows orchestration runtime", project: "CyberForensics Workstation", level: "Proficient" },
+  WPF: { role: "Hardware-accelerated XAML desktop interfaces for forensic triage", project: "CyberForensics Workstation", level: "Proficient" },
+  Docker: { role: "Containerized isolated lab services and reproducible builds", project: "Infra & Labs", level: "Advanced" },
+  Vercel: { role: "Edge static and full-stack deployment pipelines", project: "The Hidden Bytes / Veriscope / Portfolio", level: "Expert" },
+  Railway: { role: "Managed backend service hosting for web prototypes", project: "Backend Prototypes", level: "Proficient" },
+  "Google Cloud": { role: "Custom Search API, generative AI endpoints, cloud labs", project: "Veriscope", level: "Proficient" },
+  "GitHub / CodeRabbit": { role: "Version control, CI workflows, automated PR code review", project: "All Repositories", level: "Advanced" },
+  "Model Context Protocol (MCP)": { role: "Anthropic Claude Academy certified (Intro & Advanced MCP) architecture for AI tool integration", project: "Certified (9u9a6y9zzfzy)", level: "Certified" },
+  "NLP & Google AI Studio": { role: "Gemini API prompting and grounded claim/CLI workflows", project: "Veriscope / Cyber Pocket Lab", level: "Advanced" },
+  "Red Teaming": { role: "Adversary emulation, initial access paths, pivoting, and C2 lab exercises", project: "TryHackMe / HTB / Red Team Labs", level: "Advanced" },
+  "Penetration Testing": { role: "Full-scope network & web exploitation, privilege escalation, and reporting", project: "THM Jr. Penetration Tester", level: "Certified" },
+  "Vulnerability Assessment": { role: "Automated and manual weakness discovery, triage, and remediation verification", project: "CTFs & AppSec Audits", level: "Advanced" },
+  "Command & Control Frameworks": { role: "Understanding beacon mechanics, C2 traffic signatures, and adversary infrastructure", project: "ByteShark / Red Team Labs", level: "Operational" },
+  "Sliver C2": { role: "Adversary emulation and defensive detection testing", project: "Red Team Lab", level: "Operational" },
+  "Havoc C2": { role: "Modern command-and-control framework study in isolated labs", project: "Red Team Lab", level: "Operational" },
+  "Metasploit Framework (msfconsole)": { role: "Exploit execution, post-exploitation modules, and CTF validation", project: "TryHackMe / CTFs", level: "Advanced" },
+  "Burp Suite": { role: "Web request interception, parameter tampering, API auditing", project: "CTFs & Audits", level: "Advanced" },
+  "Reverse Engineering": { role: "Binary disassembly, decompilation, and algorithm recovery in CTFs & forensics", project: "Redfox CTF / BearCTF / Ghidra", level: "Advanced" },
+  "Malware Analysis": { role: "Static/behavioral inspection, carved payload triage, and IOC extraction", project: "ByteShark / Security Labs", level: "Advanced" },
+  Ghidra: { role: "Reverse engineering, disassembly, control-flow inspection", project: "Binary Forensics", level: "Advanced" },
+  "Binary Ninja": { role: "Static binary analysis and intermediate-language inspection", project: "Binary Forensics", level: "Proficient" },
+  "Binary Inspection": { role: "Header verification, embedded string scanning, signature analysis", project: "The Hidden Bytes", level: "Advanced" },
+  "Threat Intelligence": { role: "STIX 2.1 IOC correlation, behavioral alerts, and adversary pattern tracking", project: "ByteShark / Blue Team Junior Analyst", level: "Certified" },
+  "APT Profiling": { role: "Studying nation-state TTPs, MITRE ATT&CK chains, and C2 beacons", project: "ByteShark / SBT Research", level: "Operational" },
+  "Digital Forensics": { role: "Disk-image examination, deleted-file recovery, chain-of-custody validation", project: "CyberForensics Workstation / NFSU", level: "Specialist" },
+  Autopsy: { role: "Disk image examination, timeline inspection, artifact triage", project: "NFSU Academic Labs", level: "Advanced" },
+  "The Sleuth Kit (TSK)": { role: "Filesystem inode and partition traversal (mmls, fls, icat)", project: "CyberForensics Workstation", level: "Advanced" },
+  PhotoRec: { role: "Deep sector carving for damaged and unallocated files", project: "CyberForensics Workstation", level: "Advanced" },
+  "Cryptography & Steganography": { role: "ECDH/AES-256-GCM protocol design and WASM LSB/MSB hidden-payload triage", project: "The Hidden Bytes / Universal Share", level: "Specialist" },
+  "Metadata Analysis": { role: "EXIF, XMP, GPS, PDF dictionary, and ID3 header inspection", project: "The Hidden Bytes", level: "Specialist" },
+  "Network Analysis": { role: "Live & PCAP traffic investigation, stream reconstruction, anomaly correlation", project: "ByteShark / THM SOC Level 1", level: "Certified" },
+  Wireshark: { role: "Deep packet inspection and multi-layer protocol dissection", project: "ByteShark / SBT Cert", level: "Expert" },
+  TCPDump: { role: "Lightweight CLI packet capture and BPF expression filtering", project: "SBT Network Analysis", level: "Advanced" },
+  "PCAP Analysis": { role: "Session reassembly, SYN flood triage, artifact carving", project: "ByteShark", level: "Specialist" },
+  "TCP/IP": { role: "Socket framing, transport behavior, handshake & flow forensics", project: "Universal Share / ByteShark", level: "Advanced" },
+  "ECDH & AES-256-GCM": { role: "Ephemeral key exchange and authenticated encryption design", project: "Universal Share", level: "Architect" },
+  OSINT: { role: "Open-source intelligence collection and digital footprinting", project: "SBT OSINT Certified", level: "Certified" },
 };
+
+interface DomainComparisonAxis {
+  id: string;
+  label: string;
+  shortLabel: string;
+  ourScore: number;
+  marketBenchmark: number;
+  summary: string;
+  ownedSkills: string[];
+  marketBenchmarkSkills: string[];
+}
+
+const DOMAIN_COMPARISONS: DomainComparisonAxis[] = [
+  {
+    id: "systems",
+    label: "Systems & Languages",
+    shortLabel: "Systems",
+    ourScore: 90,
+    marketBenchmark: 84,
+    summary:
+      "Strong systems & scripting coverage across Python, C/C++, C#, JavaScript, Bash, and Linux/Windows hosts compared to standard security engineering requirements.",
+    ownedSkills: ["Python", "C / C++", "JavaScript", "Bash", "C#", "Linux", "Kali Linux", "Windows"],
+    marketBenchmarkSkills: ["Go (Systems / Tooling)", "Rust (Memory-Safe Systems)", "PowerShell Automation", "POSIX Kernel Tracing"],
+  },
+  {
+    id: "network",
+    label: "Network Analysis & Threat Intel",
+    shortLabel: "Network",
+    ourScore: 92,
+    marketBenchmark: 80,
+    summary:
+      "Exceeds market baseline with ByteShark PCAP dissection, THM SOC Level 1, Blue Team Junior Analyst, Wireshark/TCPDump, Threat Intelligence, and APT Profiling.",
+    ownedSkills: ["Network Analysis", "Wireshark", "TCPDump", "PCAP Analysis", "Threat Intelligence", "APT Profiling", "TCP/IP", "OSINT"],
+    marketBenchmarkSkills: ["Zeek / Suricata IDS Rules", "eBPF / XDP Packet Filtering", "BGP & DNS Security Telemetry"],
+  },
+  {
+    id: "forensics",
+    label: "Digital Forensics, Crypto & Stego",
+    shortLabel: "Forensics",
+    ourScore: 91,
+    marketBenchmark: 78,
+    summary:
+      "Deep domain specialization across CyberForensics Workstation (.NET 8 + TSK/PhotoRec), The Hidden Bytes WASM steganography, metadata analysis, and cryptography.",
+    ownedSkills: ["Digital Forensics", "Autopsy", "The Sleuth Kit (TSK)", "PhotoRec", "Cryptography & Steganography", "Metadata Analysis", "ECDH & AES-256-GCM"],
+    marketBenchmarkSkills: ["Volatility 3 (RAM Forensics)", "KAPE / Registry Triage", "SIEM Log Correlation (Splunk / Elastic)"],
+  },
+  {
+    id: "security",
+    label: "Red Teaming, Pentesting & RE",
+    shortLabel: "Sec & RE",
+    ourScore: 86,
+    marketBenchmark: 85,
+    summary:
+      "THM Jr. Penetration Tester (Top 4%) & HTB Top 130 practitioner skilled in Red Teaming, Penetration Testing, Vulnerability Assessment, Reverse Engineering, Malware Analysis, and C2 concepts.",
+    ownedSkills: ["Red Teaming", "Penetration Testing", "Vulnerability Assessment", "Reverse Engineering", "Malware Analysis", "Command & Control Frameworks", "Ghidra", "Burp Suite"],
+    marketBenchmarkSkills: ["YARA Signature Engineering", "Frida Dynamic Instrumentation", "SAST / DAST CI Pipelines (Semgrep)", "Threat Modeling (STRIDE)"],
+  },
+  {
+    id: "web",
+    label: "Web & Desktop Engineering",
+    shortLabel: "Web / UI",
+    ourScore: 88,
+    marketBenchmark: 82,
+    summary:
+      "Full production shipping experience across React, Next.js, TypeScript, Tailwind CSS, Electron, and .NET 8 WPF desktop workstations.",
+    ownedSkills: ["React", "HTML5 / CSS3", "Tailwind CSS", "Vite", "Electron", ".NET 8", "WPF"],
+    marketBenchmarkSkills: ["Next.js Server Actions / Auth", "Automated E2E Security Testing", "OWASP ASVS Hardening"],
+  },
+  {
+    id: "cloud",
+    label: "Cloud, DevOps & AI",
+    shortLabel: "Cloud & AI",
+    ourScore: 76,
+    marketBenchmark: 86,
+    summary:
+      "Strong practical shipping on Docker, Vercel, Railway, MCP, and Gemini API; actively expanding into enterprise orchestrators and IaC pipelines.",
+    ownedSkills: ["Docker", "Vercel", "Railway", "Google Cloud", "GitHub / CodeRabbit", "Model Context Protocol (MCP)", "NLP & Google AI Studio"],
+    marketBenchmarkSkills: ["Kubernetes Cluster Hardening", "Terraform / Infrastructure as Code", "AWS GuardDuty / IAM Least Privilege", "CI/CD Supply Chain Signing"],
+  },
+];
+
+interface SkillSection {
+  id: string;
+  title: string;
+  group: "Systems" | "Web & Cloud" | "Security & Forensics";
+  icon: React.ComponentType<{ className?: string }>;
+  skills: string[];
+}
 
 export default function TechnicalSkillsPage() {
   const { worldTreeSkills } = portfolioData;
-  const [selectedNode, setSelectedNode] = useState<string>("Python");
-  const [activeTab, setActiveTab] = useState<"tree" | "matrix">("tree");
-  const [searchQuery, setSearchQuery] = useState("");
-  const treeSvgRef = useRef<SVGSVGElement>(null);
+  const [selectedDomainId, setSelectedDomainId] = useState<string>("network");
+  const [selectedSkill, setSelectedSkill] = useState<string>("Wireshark");
+  const [filterGroup, setFilterGroup] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // GSAP Growth Animation on mount
-  useEffect(() => {
-    if (activeTab !== "tree" || !treeSvgRef.current) return;
+  // Strictly technical skill sections (hobbies removed)
+  const skillSections: SkillSection[] = useMemo(() => {
+    const sections: SkillSection[] = [
+      {
+        id: "core-systems",
+        title: "Core Systems & Programming Languages",
+        group: "Systems",
+        icon: Cpu,
+        skills: worldTreeSkills.trunk.nodes,
+      },
+      {
+        id: "web-desktop",
+        title: worldTreeSkills.branches[0]?.category ?? "Web & Desktop Application Engineering",
+        group: "Web & Cloud",
+        icon: Globe,
+        skills: worldTreeSkills.branches[0]?.skills ?? [],
+      },
+      {
+        id: "cloud-ai",
+        title: worldTreeSkills.branches[1]?.category ?? "Cloud, DevOps & AI Architecture",
+        group: "Web & Cloud",
+        icon: Cloud,
+        skills: worldTreeSkills.branches[1]?.skills ?? [],
+      },
+      {
+        id: "forensics-recovery",
+        title: worldTreeSkills.roots[2]?.category ?? "Digital Forensics & Recovery",
+        group: "Security & Forensics",
+        icon: HardDrive,
+        skills: worldTreeSkills.roots[2]?.skills ?? [],
+      },
+      {
+        id: "network-crypto",
+        title: worldTreeSkills.roots[3]?.category ?? "Network Analysis & Cryptography",
+        group: "Security & Forensics",
+        icon: Network,
+        skills: worldTreeSkills.roots[3]?.skills ?? [],
+      },
+      {
+        id: "re-binary",
+        title: worldTreeSkills.roots[1]?.category ?? "Reverse Engineering & Binary Analysis",
+        group: "Security & Forensics",
+        icon: Binary,
+        skills: worldTreeSkills.roots[1]?.skills ?? [],
+      },
+      {
+        id: "offensive-appsec",
+        title: worldTreeSkills.roots[0]?.category ?? "Offensive Security & AppSec",
+        group: "Security & Forensics",
+        icon: Shield,
+        skills: worldTreeSkills.roots[0]?.skills ?? [],
+      },
+    ];
+    return sections.filter((s) => s.skills.length > 0);
+  }, [worldTreeSkills]);
 
-    const ctx = gsap.context(() => {
-      // Animate branch paths with stroke-dashoffset
-      const paths = treeSvgRef.current?.querySelectorAll(".animated-tree-branch");
-      if (paths && paths.length > 0) {
-        paths.forEach((path) => {
-          const el = path as SVGPathElement;
-          const length = el.getTotalLength ? el.getTotalLength() : 400;
-          gsap.set(el, { strokeDasharray: length, strokeDashoffset: length });
-          gsap.to(el, {
-            strokeDashoffset: 0,
-            duration: 1.8,
-            ease: "power2.out",
-            stagger: 0.1,
-          });
-        });
-      }
+  const filteredSections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return skillSections
+      .filter((sec) => filterGroup === "All" || sec.group === filterGroup)
+      .map((sec) => ({
+        ...sec,
+        skills: q
+          ? sec.skills.filter((s) => s.toLowerCase().includes(q))
+          : sec.skills,
+      }))
+      .filter((sec) => sec.skills.length > 0);
+  }, [skillSections, filterGroup, searchQuery]);
 
-      // Animate nodes popping in
-      gsap.fromTo(
-        ".tree-node-group",
-        { scale: 0, transformOrigin: "center center", opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.5, stagger: 0.03, ease: "back.out(1.7)", delay: 0.4 }
-      );
-    }, treeSvgRef);
+  const activeDomain =
+    DOMAIN_COMPARISONS.find((d) => d.id === selectedDomainId) ?? DOMAIN_COMPARISONS[0];
 
-    return () => ctx.revert();
-  }, [activeTab]);
-
-  const activeApp = SKILL_APPLICATIONS[selectedNode] || {
-    role: "Core engineering and security vector",
-    project: "Nemesis Architecture",
-    level: "Advanced",
+  const activeSkillDetail: SkillDetail = SKILL_DETAILS[selectedSkill] ?? {
+    role: "Applied engineering and technical implementation across portfolio systems and labs.",
+    project: "Portfolio & Security Labs",
+    level: "Proficient",
   };
 
+  // Radar Geometry
+  const radarSize = 440;
+  const center = radarSize / 2;
+  const maxRadius = 132;
+  const rings = [20, 40, 60, 80, 100];
+
+  const getPoint = (index: number, pct: number, total = DOMAIN_COMPARISONS.length) => {
+    const angle = (Math.PI * 2 * index) / total - Math.PI / 2;
+    const r = (pct / 100) * maxRadius;
+    return {
+      x: center + r * Math.cos(angle),
+      y: center + r * Math.sin(angle),
+      angle,
+    };
+  };
+
+  const ourPolygonPoints = DOMAIN_COMPARISONS.map((axis, idx) => {
+    const pt = getPoint(idx, axis.ourScore);
+    return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+  }).join(" ");
+
+  const marketPolygonPoints = DOMAIN_COMPARISONS.map((axis, idx) => {
+    const pt = getPoint(idx, axis.marketBenchmark);
+    return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+  }).join(" ");
+
+  const delta = activeDomain.ourScore - activeDomain.marketBenchmark;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-20 sm:pt-12 pb-20 space-y-10">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-[#282830] pb-5 gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center space-x-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-tactical-orange/20 text-tactical-orange border border-tactical-orange/40 uppercase">
+      <header className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/10 pb-6 gap-4">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 rounded text-xs font-mono font-bold bg-orange-500/15 text-orange-400 border border-orange-500/35 uppercase tracking-wider">
               DIRECTORY // technical-skills/
             </span>
-            <span className="text-text-secondary text-xs font-mono">
-              THE WORLD TREE ARCHITECTURE
+            <span className="text-text-secondary text-xs sm:text-sm font-mono">
+              OWNED CAPABILITIES VS. MARKET BENCHMARK
             </span>
           </div>
-          <h1 className="text-3xl font-sans font-bold text-text-primary">
-            THE WORLD TREE // SKILL BLUEPRINT
+          <h1 className="text-3xl sm:text-4xl font-sans font-black text-white tracking-tight">
+            TECHNICAL SKILLS & MARKET GAP RADAR
           </h1>
-          <p className="text-xs font-mono text-text-secondary">
-            Inspired by One Piece • Upper Canopy (Radiant Web & Cloud) vs Underground Roots (Offensive & Forensics)
+          <p className="text-sm sm:text-base font-sans text-[#D4D4D8] max-w-2xl leading-relaxed">
+            Direct comparison between verified skills applied in my projects and certifications against standard 2026 Security & Systems Engineering market expectations.
           </p>
         </div>
+      </header>
 
-        {/* View Mode Toggle */}
-        <div className="flex items-center space-x-2 bg-surface border border-[#282830] p-1 rounded-lg font-mono text-xs">
-          <button
-            onClick={() => {
-              setActiveTab("tree");
-              TacticalAudio.playTerminalBeep(700, 0.03);
-            }}
-            className={`px-3 py-1.5 rounded flex items-center space-x-1.5 transition-all ${
-              activeTab === "tree"
-                ? "bg-tactical-orange text-background font-bold shadow-orange-glow-sm"
-                : "text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <GitBranch className="w-3.5 h-3.5" />
-            <span>WORLD TREE SVG</span>
-          </button>
-          <button
-            onClick={() => {
-              setActiveTab("matrix");
-              TacticalAudio.playTerminalBeep(700, 0.03);
-            }}
-            className={`px-3 py-1.5 rounded flex items-center space-x-1.5 transition-all ${
-              activeTab === "matrix"
-                ? "bg-tactical-orange text-background font-bold shadow-orange-glow-sm"
-                : "text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>TACTICAL MATRIX</span>
-          </button>
+      {/* SECTION 1: SEAMLESS COMPARATIVE WEB CHART + DOMAIN BREAKDOWN */}
+      <section aria-label="Skills vs Market Radar Chart" className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start border-b border-white/10 pb-10">
+        {/* Left Column (6 cols): Seamless Radar Web Chart */}
+        <div className="lg:col-span-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-3 border-b border-white/10 pb-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-sans font-bold text-white">
+                Skills vs. Market Benchmark Map
+              </h2>
+              <span className="font-mono text-xs text-orange-400 font-bold uppercase tracking-wider">
+                6 DOMAINS
+              </span>
+            </div>
+
+            {/* Dual Legend */}
+            <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-mono">
+              <div className="flex items-center space-x-2 text-white">
+                <span className="w-3.5 h-3.5 rounded-sm bg-orange-500/40 border-2 border-orange-500 inline-block" />
+                <span>Our Skills (Nemesis)</span>
+              </div>
+              <div className="flex items-center space-x-2 text-[#A1A1AA]">
+                <span className="w-3.5 h-3.5 rounded-sm bg-white/10 border border-dashed border-[#A1A1AA] inline-block" />
+                <span>Market Standard (2026)</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full flex items-center justify-center py-2">
+            <svg
+              viewBox={`0 0 ${radarSize} ${radarSize}`}
+              className="w-full max-w-[420px] h-auto select-none overflow-visible"
+              role="img"
+              aria-label="Radar web chart comparing Nemesis skills with 2026 industry market expectations"
+            >
+              {/* Concentric Web Rings */}
+              {rings.map((ring) => {
+                const pts = DOMAIN_COMPARISONS.map((_, idx) => {
+                  const pt = getPoint(idx, ring);
+                  return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+                }).join(" ");
+                return (
+                  <polygon
+                    key={ring}
+                    points={pts}
+                    fill="none"
+                    stroke={ring === 100 ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.08)"}
+                    strokeWidth={ring === 100 ? 1.2 : 1}
+                    strokeDasharray={ring === 100 ? undefined : "3 3"}
+                  />
+                );
+              })}
+
+              {/* Ring Percentage Labels */}
+              {[40, 60, 80, 100].map((val) => {
+                const pt = getPoint(0, val);
+                return (
+                  <text
+                    key={val}
+                    x={pt.x + 6}
+                    y={pt.y + 4}
+                    fill="#8E8E98"
+                    fontSize="10.5"
+                    fontFamily="var(--font-mono), monospace"
+                  >
+                    {val}%
+                  </text>
+                );
+              })}
+
+              {/* Axis Spokes */}
+              {DOMAIN_COMPARISONS.map((axis, idx) => {
+                const outer = getPoint(idx, 100);
+                const isSelected = axis.id === selectedDomainId;
+                return (
+                  <line
+                    key={axis.id}
+                    x1={center}
+                    y1={center}
+                    x2={outer.x}
+                    y2={outer.y}
+                    stroke={isSelected ? "rgba(255, 85, 0, 0.75)" : "rgba(255, 255, 255, 0.12)"}
+                    strokeWidth={isSelected ? 1.8 : 1}
+                  />
+                );
+              })}
+
+              {/* Polygon 1: Market Benchmark (Dashed Light Grey/Silver) */}
+              <polygon
+                points={marketPolygonPoints}
+                fill="rgba(237, 237, 239, 0.08)"
+                stroke="#A1A1AA"
+                strokeWidth="1.8"
+                strokeDasharray="5 4"
+                strokeLinejoin="round"
+              />
+
+              {/* Polygon 2: Our Skills (Solid Orange Overlay) */}
+              <polygon
+                points={ourPolygonPoints}
+                fill="rgba(255, 85, 0, 0.24)"
+                stroke="#FF5500"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+
+              {/* Vertices & Interactive Axis Labels */}
+              {DOMAIN_COMPARISONS.map((axis, idx) => {
+                const ourPt = getPoint(idx, axis.ourScore);
+                const marketPt = getPoint(idx, axis.marketBenchmark);
+                const labelPt = getPoint(idx, 125);
+                const isSelected = axis.id === selectedDomainId;
+
+                let textAnchor: "start" | "middle" | "end" = "middle";
+                if (Math.cos(labelPt.angle) > 0.25) textAnchor = "start";
+                else if (Math.cos(labelPt.angle) < -0.25) textAnchor = "end";
+
+                return (
+                  <g
+                    key={axis.id}
+                    className="cursor-pointer group"
+                    onClick={() => {
+                      setSelectedDomainId(axis.id);
+                      if (axis.ownedSkills[0]) setSelectedSkill(axis.ownedSkills[0]);
+                      TacticalAudio.playKeyClick("down");
+                    }}
+                  >
+                    {/* Market Vertex */}
+                    <circle
+                      cx={marketPt.x}
+                      cy={marketPt.y}
+                      r={isSelected ? 5 : 3.5}
+                      fill="#18181D"
+                      stroke="#A1A1AA"
+                      strokeWidth={1.8}
+                    />
+
+                    {/* Our Skill Vertex */}
+                    <circle
+                      cx={ourPt.x}
+                      cy={ourPt.y}
+                      r={isSelected ? 6.5 : 4.5}
+                      fill={isSelected ? "#FFFFFF" : "#FF5500"}
+                      stroke="#FF5500"
+                      strokeWidth={isSelected ? 3 : 2}
+                    />
+
+                    {/* Axis Title + Comparison Readout */}
+                    <text
+                      x={labelPt.x}
+                      y={labelPt.y}
+                      fill={isSelected ? "#FF8800" : "#EDEDEF"}
+                      fontSize="13"
+                      fontWeight={isSelected ? "700" : "600"}
+                      fontFamily="var(--font-sans), sans-serif"
+                      textAnchor={textAnchor}
+                      dominantBaseline="middle"
+                    >
+                      {axis.shortLabel}
+                    </text>
+                    <text
+                      x={labelPt.x}
+                      y={labelPt.y + 16}
+                      fill={isSelected ? "#EDEDEF" : "#9E9EA8"}
+                      fontSize="11.5"
+                      fontFamily="var(--font-mono), monospace"
+                      textAnchor={textAnchor}
+                      dominantBaseline="middle"
+                    >
+                      {axis.ourScore}% vs {axis.marketBenchmark}%
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
         </div>
-      </div>
 
-      {/* Main Container */}
-      {activeTab === "tree" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column (8 cols): Interactive World Tree SVG */}
-          <div className="lg:col-span-8 rounded-xl border border-[#282830] bg-[#101014] p-4 relative overflow-hidden shadow-2xl">
-            {/* SVG Background Grid & Realm Labels */}
-            <div className="absolute top-4 left-4 z-10 flex items-center space-x-2 text-xs font-mono">
-              <Sun className="w-4 h-4 text-glow-orange" />
-              <span className="text-glow-orange font-bold uppercase">
-                UPPER CANOPY (THE GOOD SIDE — WEB, CLOUD & AI)
+        {/* Right Column (6 cols): Seamless Domain Comparison & Skill Spotlight */}
+        <div className="lg:col-span-6 flex flex-col gap-8 lg:border-l lg:border-white/10 lg:pl-8">
+          {/* Active Domain Market vs Owned Panel */}
+          <div className="border-l-2 border-l-orange-500 pl-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs uppercase tracking-wider text-orange-400 font-bold">
+                DOMAIN COMPARISON // {activeDomain.shortLabel.toUpperCase()}
               </span>
-            </div>
-
-            <div className="absolute bottom-4 left-4 z-10 flex items-center space-x-2 text-xs font-mono">
-              <Skull className="w-4 h-4 text-crimson-ember" />
-              <span className="text-crimson-ember font-bold uppercase">
-                UNDERGROUND ROOTS (THE DARK SIDE — CYBER & FORENSICS)
-              </span>
-            </div>
-
-            {/* Tree SVG Visualization */}
-            <div className="w-full h-[680px] flex items-center justify-center">
-              <svg
-                ref={treeSvgRef}
-                viewBox="0 0 1000 1100"
-                className="w-full h-full select-none"
+              <span
+                className={`px-2.5 py-0.5 rounded font-mono text-xs font-bold border ${
+                  delta >= 0
+                    ? "bg-orange-500/15 border-orange-500/35 text-orange-400"
+                    : "bg-white/5 border-white/15 text-[#D4D4D8]"
+                }`}
               >
-                <defs>
-                  {/* Glow Filters */}
-                  <filter id="orange-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="6" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                  </filter>
-                  <filter id="crimson-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="8" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                  </filter>
-
-                  {/* Trunk Gradients */}
-                  <linearGradient id="trunk-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#FF8800" />
-                    <stop offset="50%" stopColor="#FF5500" />
-                    <stop offset="100%" stopColor="#CC1100" />
-                  </linearGradient>
-
-                  <linearGradient id="canopy-grad" x1="0%" y1="100%" x2="0%" y2="0%">
-                    <stop offset="0%" stopColor="#FF5500" />
-                    <stop offset="50%" stopColor="#FF8800" />
-                    <stop offset="100%" stopColor="#FFAA33" />
-                  </linearGradient>
-
-                  <linearGradient id="root-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#FF3300" />
-                    <stop offset="50%" stopColor="#E61900" />
-                    <stop offset="100%" stopColor="#880000" />
-                  </linearGradient>
-                </defs>
-
-                {/* Subterranean Grid Lines */}
-                <g opacity="0.15">
-                  {[720, 780, 840, 900, 960, 1020].map((y) => (
-                    <line key={y} x1="50" y1={y} x2="950" y2={y} stroke="#FF2200" strokeWidth="1" strokeDasharray="4 4" />
-                  ))}
-                </g>
-
-                {/* 1. UPPER CANOPY BRANCHES (Glowing upward #FF8800 to #FFAA33) */}
-                <g>
-                  {/* Left Canopy Major Branch (Web / Desktop) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 480 C 420 400, 260 380, 220 240 C 200 170, 150 140, 120 100"
-                    fill="none"
-                    stroke="url(#canopy-grad)"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    filter="url(#orange-glow)"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 330 360 C 280 320, 290 260, 280 200"
-                    fill="none"
-                    stroke="#FF8800"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 230 250 C 260 190, 360 170, 390 120"
-                    fill="none"
-                    stroke="#FF8800"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Center Canopy Major Branch (Cloud & AI) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 480 C 500 360, 500 240, 500 100"
-                    fill="none"
-                    stroke="#FFAA33"
-                    strokeWidth="5.5"
-                    strokeLinecap="round"
-                    filter="url(#orange-glow)"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 320 C 440 260, 430 180, 460 120"
-                    fill="none"
-                    stroke="#FFAA33"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 280 C 560 230, 570 170, 550 120"
-                    fill="none"
-                    stroke="#FFAA33"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Right Canopy Major Branch (Expandable Hobbies) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 480 C 580 400, 740 380, 780 240 C 800 170, 850 140, 880 100"
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    filter="url(#orange-glow)"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 670 360 C 720 320, 710 260, 720 200"
-                    fill="none"
-                    stroke="#F4F4F6"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                </g>
-
-                {/* Flowing Data Particles in Upper Branches */}
-                <circle r="4" fill="#FFFFFF" filter="url(#orange-glow)">
-                  <animateMotion
-                    path="M 500 480 C 420 400, 260 380, 220 240 C 200 170, 150 140, 120 100"
-                    dur="3.2s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-                <circle r="4" fill="#FFAA33" filter="url(#orange-glow)">
-                  <animateMotion
-                    path="M 500 480 C 500 360, 500 240, 500 100"
-                    dur="2.8s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-                <circle r="4" fill="#FF8800" filter="url(#orange-glow)">
-                  <animateMotion
-                    path="M 500 480 C 580 400, 740 380, 780 240 C 800 170, 850 140, 880 100"
-                    dur="3.6s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-
-                {/* 2. CENTER TRUNK: Core Systems & Languages */}
-                <g>
-                  {/* Central Trunk Base Column */}
-                  <path
-                    d="M 470 480 Q 500 580 460 680 L 540 680 Q 500 580 530 480 Z"
-                    fill="url(#trunk-grad)"
-                    opacity="0.3"
-                  />
-                  <line
-                    x1="500"
-                    y1="480"
-                    x2="500"
-                    y2="680"
-                    stroke="#FF5500"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    filter="url(#orange-glow)"
-                  />
-                  <line
-                    x1="480"
-                    y1="510"
-                    x2="480"
-                    y2="650"
-                    stroke="#FF7700"
-                    strokeWidth="2"
-                    strokeDasharray="6 4"
-                  />
-                  <line
-                    x1="520"
-                    y1="510"
-                    x2="520"
-                    y2="650"
-                    stroke="#FF7700"
-                    strokeWidth="2"
-                    strokeDasharray="6 4"
-                  />
-                </g>
-
-                {/* 3. UNDERGROUND ROOTS (Deep Crimson & Ember #FF2200 to #880000) */}
-                <g>
-                  {/* Root 1: Far Left (Red-Team C2) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 680 C 440 760, 280 780, 220 860 C 180 920, 150 980, 130 1050"
-                    fill="none"
-                    stroke="url(#root-grad)"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    filter="url(#crimson-glow)"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 330 800 C 270 850, 270 910, 250 980"
-                    fill="none"
-                    stroke="#E61900"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Root 2: Mid Left (Reverse Engineering) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 680 C 460 760, 420 840, 390 920 C 370 980, 360 1020, 360 1060"
-                    fill="none"
-                    stroke="#FF2200"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Root 3: Mid Right (Digital Forensics) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 680 C 540 760, 580 840, 610 920 C 630 980, 640 1020, 640 1060"
-                    fill="none"
-                    stroke="#CC1100"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Root 4: Far Right (Network Forensics & OSINT) */}
-                  <path
-                    className="animated-tree-branch"
-                    d="M 500 680 C 560 760, 720 780, 780 860 C 820 920, 850 980, 870 1050"
-                    fill="none"
-                    stroke="url(#root-grad)"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    filter="url(#crimson-glow)"
-                  />
-                  <path
-                    className="animated-tree-branch"
-                    d="M 670 800 C 730 850, 730 910, 750 980"
-                    fill="none"
-                    stroke="#E61900"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                </g>
-
-                {/* Subterranean Flowing Particles */}
-                <circle r="4" fill="#FF2200" filter="url(#crimson-glow)">
-                  <animateMotion
-                    path="M 500 680 C 440 760, 280 780, 220 860 C 180 920, 150 980, 130 1050"
-                    dur="3.4s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-                <circle r="4" fill="#E61900" filter="url(#crimson-glow)">
-                  <animateMotion
-                    path="M 500 680 C 560 760, 720 780, 780 860 C 820 920, 850 980, 870 1050"
-                    dur="3.1s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-
-                {/* 4. TREE NODES (Upper Canopy, Center Trunk, and Underground Roots) */}
-
-                {/* UPPER CANOPY NODES */}
-                {/* Web & Desktop (Left) */}
-                {[
-                  { name: "React", x: 120, y: 100 },
-                  { name: "Vite", x: 220, y: 130 },
-                  { name: "Electron", x: 280, y: 190 },
-                  { name: ".NET 8", x: 170, y: 190 },
-                  { name: "WPF", x: 120, y: 240 },
-                  { name: "Tailwind CSS", x: 280, y: 250 },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#FF8800"
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* Cloud & AI (Center) */}
-                {[
-                  { name: "Docker", x: 440, y: 90 },
-                  { name: "Vercel", x: 550, y: 90 },
-                  { name: "Model Context Protocol (MCP)", x: 500, y: 160, isPill: true },
-                  { name: "NLP & Google AI Studio", x: 500, y: 230, isPill: true },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#FFAA33"
-                    isPill={node.isPill}
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* Hobbies & Inspirations (Right) */}
-                {[
-                  { name: "Anime Sketching", x: 880, y: 100 },
-                  { name: "Nolan Film Analysis", x: 780, y: 140 },
-                  { name: "CTF Challenge Design", x: 740, y: 200 },
-                  { name: "Strategy Gaming", x: 840, y: 230 },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#FFFFFF"
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* CENTER TRUNK NODES (Core Languages & OS) */}
-                {[
-                  { name: "Python", x: 430, y: 510 },
-                  { name: "Linux", x: 570, y: 510 },
-                  { name: "C / C++", x: 430, y: 560 },
-                  { name: "Kali Linux", x: 570, y: 560 },
-                  { name: "JavaScript", x: 430, y: 610 },
-                  { name: "Bash", x: 570, y: 610 },
-                  { name: "C#", x: 440, y: 660 },
-                  { name: "Windows", x: 560, y: 660 },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#FF5500"
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* UNDERGROUND ROOTS NODES (Offensive & Forensics) */}
-                {/* Red Team / C2 (Far Left) */}
-                {[
-                  { name: "Sliver C2", x: 130, y: 1050 },
-                  { name: "Havoc C2", x: 170, y: 970 },
-                  { name: "Metasploit Framework (msfconsole)", x: 230, y: 900, isPill: true },
-                  { name: "Burp Suite", x: 260, y: 830 },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#FF2200"
-                    isPill={node.isPill}
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* Reverse Engineering (Mid Left) */}
-                {[
-                  { name: "Ghidra", x: 360, y: 1060 },
-                  { name: "Binary Ninja", x: 370, y: 960 },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#E61900"
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* Digital Forensics (Mid Right) */}
-                {[
-                  { name: "Autopsy", x: 640, y: 1060 },
-                  { name: "The Sleuth Kit (TSK)", x: 620, y: 960 },
-                  { name: "PhotoRec", x: 570, y: 860 },
-                  { name: "Steganography", x: 660, y: 880 },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#CC1100"
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-
-                {/* Network Forensics & OSINT (Far Right) */}
-                {[
-                  { name: "OSINT", x: 870, y: 1050 },
-                  { name: "Wireshark", x: 830, y: 970 },
-                  { name: "TCPDump", x: 760, y: 920 },
-                  { name: "PCAP Analysis", x: 770, y: 840 },
-                  { name: "ECDH & AES-256-GCM", x: 690, y: 770, isPill: true },
-                ].map((node) => (
-                  <TreeNode
-                    key={node.name}
-                    name={node.name}
-                    x={node.x}
-                    y={node.y}
-                    color="#FF4400"
-                    isPill={node.isPill}
-                    isSelected={selectedNode === node.name}
-                    onClick={() => {
-                      setSelectedNode(node.name);
-                      TacticalAudio.playKeyClick("down");
-                    }}
-                  />
-                ))}
-              </svg>
+                {delta >= 0 ? `+${delta}% ABOVE MARKET` : `${delta}% GROWTH VECTOR`}
+              </span>
             </div>
-          </div>
 
-          {/* Right Column (4 cols): Selected Node Inspector Card */}
-          {/* Right Column: Node Details Panel (Seamless) */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="rounded-2xl border border-white/5 bg-black/40 backdrop-blur-md p-6 font-mono text-xs space-y-4 relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center space-x-2">
-                  <Terminal className="w-4 h-4 text-orange-500" />
-                  <span className="text-orange-500 font-bold uppercase tracking-wider">
-                    NODE INSPECTION // HUD
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h3 className="text-xl sm:text-2xl font-sans font-bold text-white">
+                {activeDomain.label}
+              </h3>
+              <div className="font-mono text-xs sm:text-sm text-text-secondary">
+                <span className="text-orange-400 font-bold">OURS: {activeDomain.ourScore}%</span>
+                <span className="mx-2 text-white/25">|</span>
+                <span>MARKET: {activeDomain.marketBenchmark}%</span>
+              </div>
+            </div>
+
+            <p className="text-sm sm:text-base font-sans text-[#D4D4D8] leading-relaxed">
+              {activeDomain.summary}
+            </p>
+
+            {/* Skills We Have */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center space-x-2 font-mono text-xs text-orange-400 font-bold uppercase tracking-wider">
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>SKILLS WE HAVE (VERIFIED IN PROJECTS / LABS)</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeDomain.ownedSkills.map((skill) => {
+                  const isSkillSelected = selectedSkill === skill;
+                  return (
+                    <button
+                      key={skill}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSkill(skill);
+                        TacticalAudio.playKeyClick("up");
+                      }}
+                      className={`px-3 py-1.5 rounded-lg font-mono text-xs sm:text-sm transition-colors border ${
+                        isSkillSelected
+                          ? "bg-orange-600 border-orange-500 text-white font-bold"
+                          : "bg-white/[0.03] border-white/10 text-white/90 hover:border-orange-500/50 hover:text-orange-400"
+                      }`}
+                    >
+                      {skill}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Market Benchmark Skills */}
+            <div className="space-y-2 pt-3 border-t border-white/10">
+              <div className="flex items-center space-x-2 font-mono text-xs text-text-secondary font-bold uppercase tracking-wider">
+                <Target className="w-3.5 h-3.5 text-white/60" />
+                <span>IN-DEMAND MARKET BENCHMARK SKILLS (EXPANSION TARGETS)</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeDomain.marketBenchmarkSkills.map((ms) => (
+                  <span
+                    key={ms}
+                    className="px-3 py-1 rounded-lg border border-dashed border-white/15 font-mono text-xs sm:text-[13px] text-[#A1A1AA]"
+                  >
+                    {ms}
                   </span>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-white/5 border border-orange-500/40 text-orange-400 text-[10px] font-bold">
-                  {activeApp.level}
-                </span>
-              </div>
-
-              {/* Node Title & Identity */}
-              <div className="p-4 rounded-xl bg-white/[0.02] border-l-2 border-l-orange-500 space-y-1.5">
-                <div className="text-[10px] text-text-secondary uppercase">
-                  ACTIVE SKILL VECTOR
-                </div>
-                <h3 className="text-xl font-sans font-bold text-text-primary">
-                  {selectedNode}
-                </h3>
-                <div className="text-xs text-orange-400">
-                  Realm:{" "}
-                  {selectedNode in { Python: 1, Linux: 1, "C / C++": 1, "Kali Linux": 1, JavaScript: 1, Bash: 1, "C#": 1, Windows: 1 }
-                    ? "Center Trunk (Core Systems & OS)"
-                    : ["React", "Vite", "Electron", ".NET 8", "WPF", "Tailwind CSS", "Docker", "Vercel", "Model Context Protocol (MCP)", "NLP & Google AI Studio"].includes(selectedNode)
-                    ? "Upper Canopy (Radiant Web & Cloud)"
-                    : "Underground Roots (Offensive & Forensics)"}
-                </div>
-              </div>
-
-              {/* Tactical Usage Details */}
-              <div className="space-y-3">
-                <div className="border-l border-white/10 pl-3 py-1 space-y-1">
-                  <div className="text-[10px] text-text-secondary uppercase">
-                    TACTICAL ROLE & PURPOSE
-                  </div>
-                  <div className="text-text-primary font-sans leading-relaxed">
-                    {activeApp.role}
-                  </div>
-                </div>
-
-                {activeApp.project && (
-                  <div className="border-l border-orange-500/50 pl-3 py-1 space-y-1">
-                    <div className="text-[10px] text-text-secondary uppercase">
-                      APPLIED PROJECT / VERIFICATION
-                    </div>
-                    <div className="text-orange-400 font-bold">
-                      {activeApp.project}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Instructions */}
-              <div className="pt-2 border-t border-white/5 text-[11px] text-text-secondary">
-                <span>Click any node in the canopy, trunk, or roots to inspect its engineering blueprint.</span>
+                ))}
               </div>
             </div>
+          </div>
+
+          {/* Active Skill Detail Block (Seamless) */}
+          <div className="border-t border-white/10 pt-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs uppercase tracking-wider text-white/60">
+                SELECTED SKILL DETAILS
+              </span>
+              <span className="px-2.5 py-0.5 rounded bg-white/5 border border-white/15 font-mono text-xs font-semibold text-orange-400">
+                {activeSkillDetail.level}
+              </span>
+            </div>
+
+            <h3 className="text-xl sm:text-2xl font-sans font-bold text-white">
+              {selectedSkill}
+            </h3>
+
+            <p className="text-sm sm:text-base font-sans text-[#D4D4D8] leading-relaxed">
+              {activeSkillDetail.role}
+            </p>
+
+            {activeSkillDetail.project && (
+              <div className="pt-2 flex items-center space-x-2 text-xs sm:text-sm font-mono text-orange-400">
+                <FolderGit2 className="w-4 h-4 flex-shrink-0" />
+                <span>Applied in: {activeSkillDetail.project}</span>
+              </div>
+            )}
           </div>
         </div>
-      ) : (
-        /* Tactical Matrix Grid View (Seamless) */
-        <div className="space-y-8 font-mono">
-          {/* Trunk */}
-          <div className="rounded-2xl border border-white/5 bg-black/40 backdrop-blur-md p-6 space-y-4 border-l-2 border-l-orange-500">
-            <div className="flex items-center space-x-2 text-orange-500 font-bold text-sm">
-              <Cpu className="w-4 h-4" />
-              <span>CORE SYSTEMS & LANGUAGES (CENTER TRUNK)</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {worldTreeSkills.trunk.nodes.map((skill) => (
-                <div
-                  key={skill}
-                  className="p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-orange-500/50 transition-colors"
+      </section>
+
+      {/* SECTION 2: FILTER BAR & SEAMLESS PORTFOLIO SKILL DIRECTORY */}
+      <section aria-label="All Categorized Skills" className="space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          {/* Category Filter Tabs (No Hobbies) */}
+          <div className="flex flex-wrap gap-2">
+            {["All", "Systems", "Security & Forensics", "Web & Cloud"].map((group) => {
+              const isActive = filterGroup === group;
+              return (
+                <button
+                  key={group}
+                  type="button"
+                  onClick={() => {
+                    setFilterGroup(group);
+                    TacticalAudio.playTerminalBeep(720, 0.03);
+                  }}
+                  className={`px-3.5 py-2 rounded-lg font-mono text-xs sm:text-sm transition-colors border ${
+                    isActive
+                      ? "bg-orange-600 border-orange-500 text-white font-bold"
+                      : "bg-white/[0.02] border-white/10 text-text-secondary hover:text-white hover:border-white/25"
+                  }`}
                 >
-                  <div className="text-text-primary font-bold">{skill}</div>
-                  <div className="text-[10px] text-text-secondary">Core Foundation</div>
-                </div>
-              ))}
-            </div>
+                  {group}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Upper Canopy */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2 text-orange-400 font-bold text-sm">
-              <Sun className="w-4 h-4" />
-              <span>UPPER CANOPY (THE GOOD SIDE — WEB, CLOUD & AI)</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {worldTreeSkills.branches.map((branch) => (
-                <div
-                  key={branch.category}
-                  className="p-5 rounded-2xl border border-white/5 bg-black/40 backdrop-blur-md space-y-3 border-l-2 border-l-orange-400/40"
-                >
-                  <h4 className="text-xs font-bold text-orange-400">
-                    {branch.category}
-                  </h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {branch.skills.map((s) => (
-                      <span
-                        key={s}
-                        className="px-2 py-1 rounded bg-white/[0.03] border border-white/5 text-xs text-text-primary"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Underground Roots */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2 text-red-400 font-bold text-sm">
-              <Skull className="w-4 h-4" />
-              <span>UNDERGROUND ROOTS (THE DARK SIDE — OFFENSIVE & FORENSICS)</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {worldTreeSkills.roots.map((root) => (
-                <div
-                  key={root.category}
-                  className="p-5 rounded-2xl border border-white/5 bg-black/40 backdrop-blur-md space-y-3 border-l-2 border-l-red-500/40"
-                >
-                  <h4 className="text-xs font-bold text-red-400">
-                    {root.category}
-                  </h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {root.skills.map((s) => (
-                      <span
-                        key={s}
-                        className="px-2 py-1 rounded bg-white/[0.03] border border-white/5 text-xs text-text-primary"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+          {/* Search Input */}
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter skills (e.g. Python, Ghidra)..."
+              aria-label="Filter skills by keyword"
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-white/[0.03] border border-white/10 focus:border-orange-500 text-sm font-sans text-white placeholder:text-text-secondary/60 focus:outline-none"
+            />
           </div>
         </div>
-      )}
+
+        {/* Seamless Categorized Skill Columns */}
+        {filteredSections.length === 0 ? (
+          <div className="py-8 text-center text-sm sm:text-base font-sans text-text-secondary">
+            No skills matched &ldquo;{searchQuery}&rdquo;. Try clearing the search filter.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10">
+            {filteredSections.map((section) => {
+              const Icon = section.icon;
+              return (
+                <div
+                  key={section.id}
+                  className="space-y-4 border-t border-white/10 pt-5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center space-x-2.5">
+                      <Icon className="w-4 h-4 text-orange-400" />
+                      <h3 className="text-base sm:text-lg font-sans font-bold text-white">
+                        {section.title}
+                      </h3>
+                    </div>
+                    <span className="font-mono text-xs text-text-secondary">
+                      {section.skills.length} skills
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {section.skills.map((skill) => {
+                      const info = SKILL_DETAILS[skill];
+                      const isActive = selectedSkill === skill;
+                      return (
+                        <button
+                          key={skill}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSkill(skill);
+                            TacticalAudio.playKeyClick("down");
+                          }}
+                          className={`text-left px-3 py-2.5 rounded-lg border-l-2 transition-colors flex items-start justify-between gap-2 ${
+                            isActive
+                              ? "bg-orange-500/10 border-l-orange-500"
+                              : "bg-white/[0.02] border-l-white/15 hover:bg-white/[0.05] hover:border-l-orange-500/70"
+                          }`}
+                        >
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-sm sm:text-[15px] font-sans font-semibold text-white truncate">
+                              {skill}
+                            </div>
+                            {info && (
+                              <div className="text-xs font-mono text-text-secondary truncate">
+                                {info.level}
+                                {info.project ? ` • ${info.project}` : ""}
+                              </div>
+                            )}
+                          </div>
+                          <CheckCircle2
+                            className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
+                              isActive ? "text-orange-500" : "text-white/20"
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
-  );
-}
-
-// Sub-component for individual interactive nodes on the World Tree
-function TreeNode({
-  name,
-  x,
-  y,
-  color,
-  isSelected,
-  onClick,
-  isPill,
-}: {
-  name: string;
-  x: number;
-  y: number;
-  color: string;
-  isSelected: boolean;
-  onClick: () => void;
-  isPill?: boolean;
-}) {
-  const width = isPill ? name.length * 7 + 22 : name.length * 7.5 + 18;
-  const height = 24;
-
-  return (
-    <g
-      className="tree-node-group cursor-pointer transition-all duration-200"
-      transform={`translate(${x}, ${y})`}
-      onClick={onClick}
-    >
-      {/* Node Backing Pill */}
-      <rect
-        x={-width / 2}
-        y={-height / 2}
-        width={width}
-        height={height}
-        rx={height / 2}
-        fill={isSelected ? color : "#0E0E12"}
-        stroke={color}
-        strokeWidth={isSelected ? 2.5 : 1.2}
-        className="transition-all"
-        filter={isSelected ? "url(#orange-glow)" : undefined}
-      />
-
-      {/* Node Text Label */}
-      <text
-        x="0"
-        y="1"
-        fill={isSelected ? (color === "#FFFFFF" ? "#0E0E12" : "#0E0E12") : "#EDEDEF"}
-        fontSize={isPill ? "10" : "11"}
-        fontFamily="var(--font-mono), monospace"
-        fontWeight="bold"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        className="pointer-events-none select-none"
-      >
-        {name}
-      </text>
-    </g>
   );
 }

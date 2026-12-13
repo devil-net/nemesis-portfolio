@@ -1,23 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { portfolioData } from "@/portfolioData";
-import { 
-  Mail, 
-  Phone, 
-  Github, 
-  Linkedin, 
-  ShieldCheck, 
-  Key, 
-  Send, 
-  Copy, 
-  Check, 
-  Terminal, 
-  Radio, 
-  Lock, 
-  CheckCircle2, 
-  Sparkles,
-  ExternalLink
+import {
+  ArrowUpRight,
+  Copy,
+  Check,
+  Terminal,
+  Send,
+  X,
+  Key,
 } from "lucide-react";
 import { TacticalAudio } from "@/lib/utils";
 
@@ -34,14 +27,26 @@ z9x8Q2lWk0pYt4a7S6d1F3g9H8j2K5m3N0b4V7c1X8z2L5k9J
 export default function ContactInfoPage() {
   const { operative } = portfolioData;
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isPgpOpen, setIsPgpOpen] = useState(false);
 
-  // CLI Message Transmitter State
+  // Minimal Message Transmitter State
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [transmissionMsg, setTransmissionMsg] = useState("");
   const [isTransmitting, setIsTransmitting] = useState(false);
   const [transmissionLogs, setTransmissionLogs] = useState<string[]>([]);
-  const [transmittedSuccessfully, setTransmittedSuccessfully] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFormOpen(false);
+        setIsPgpOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -56,8 +61,7 @@ export default function ContactInfoPage() {
 
     setIsTransmitting(true);
     setTransmissionLogs([
-      "INITIALIZING SECURE SOCKET ON PORT 443...",
-      "Generating ephemeral ECDH Curve25519 shared secret...",
+      "INITIALIZING SECURE SOCKET...",
       "Encrypting transmission payload via AES-256-GCM...",
     ]);
     TacticalAudio.playRadarPing();
@@ -65,369 +69,398 @@ export default function ContactInfoPage() {
     setTimeout(() => {
       setTransmissionLogs((prev) => [
         ...prev,
-        "Routing through devil-net onion proxy mesh...",
-        "Delivering packet to Dhanush Gurudu (Nemesis)...",
+        `Opening mail client for ${operative.primaryEmail}...`,
       ]);
-      TacticalAudio.playTerminalBeep(750, 0.03);
-    }, 700);
+    }, 500);
 
     setTimeout(() => {
       setIsTransmitting(false);
-      setTransmittedSuccessfully(true);
-      setTransmissionLogs((prev) => [
-        ...prev,
-        "TRANSMISSION DELIVERED SUCCESSFULLY. ACK RECVD [200 OK]",
-        `PAYLOAD HASH: SHA256:${Math.random().toString(16).slice(2, 10).toUpperCase()}...B49F`,
-      ]);
-      TacticalAudio.playRadarPing();
-
-      // Fallback mailto trigger for direct email client send
-      const subject = encodeURIComponent(`Operative Transmission from ${senderName || "Unknown Operative"}`);
-      const body = encodeURIComponent(
-        `Agent/Sender: ${senderName}\nContact: ${senderEmail}\n\nMessage Payload:\n${transmissionMsg}`
+      setTransmissionLogs((prev) => [...prev, "TRANSMISSION READY [200 OK]"]);
+      const subject = encodeURIComponent(
+        `Project Inquiry from ${senderName || "Contact"}`
       );
-      window.open(`mailto:${operative.primaryEmail}?subject=${subject}&body=${body}`, "_blank");
-    }, 1500);
+      const body = encodeURIComponent(
+        `Name: ${senderName}\nReply Email: ${senderEmail}\n\nMessage:\n${transmissionMsg}`
+      );
+      window.open(
+        `mailto:${operative.primaryEmail}?subject=${subject}&body=${body}`,
+        "_blank"
+      );
+    }, 950);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[#282830] pb-5 gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center space-x-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-tactical-orange/20 text-tactical-orange border border-tactical-orange/40 uppercase">
-              DIRECTORY // contact-info/
-            </span>
-            <span className="text-text-secondary text-xs font-mono">
-              SECURE COMMS PROTOCOL v2.4
-            </span>
-          </div>
-          <h1 className="text-3xl font-sans font-bold text-text-primary">
-            ENCRYPTED TERMINAL COMMS & CHANNELS
-          </h1>
-          <p className="text-xs font-mono text-text-secondary">
-            Primary Transmission Endpoints • Encrypted Email • Direct Telephony • Cryptographic PGP Verification
-          </p>
-        </div>
-
-        {/* Live Operative Online Pill */}
-        <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-[#141418] border border-tactical-orange/40 text-xs font-mono">
-          <Radio className="w-3.5 h-3.5 text-tactical-orange animate-pulse" />
-          <span className="text-text-secondary">STATUS:</span>
-          <span className="text-tactical-orange font-bold">OPERATIVE ONLINE</span>
+    <div className="max-w-6xl mx-auto px-6 sm:px-12 lg:px-16 pt-28 sm:pt-24 pb-10 min-h-screen flex flex-col justify-between">
+      {/* Subtle Top Tag Inside Seamless Flow */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-6">
+        <span className="font-mono text-xs text-orange-400 tracking-widest uppercase">
+          DIRECTORY // contact-info/
+        </span>
+        <div className="flex items-center space-x-2 font-mono text-xs text-text-secondary">
+          <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+          <span className="text-orange-400 font-bold">OPERATIVE AVAILABLE</span>
         </div>
       </div>
 
-      {/* Main Grid: Channels Card (Left) & CLI Message Transmitter (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column (6 cols): Direct Contact Channels & One-Click Copy */}
-        <div className="lg:col-span-6 space-y-4 font-mono text-xs">
-          {/* Channels Header */}
-          <div className="text-orange-500 font-bold flex items-center space-x-2 pb-1">
-            <Terminal className="w-4 h-4" />
-            <span>PRIMARY COMMS FREQUENCIES // VERIFIED CHANNELS</span>
+      {/* Seamless Whole-Page Editorial Contact Canvas (No Container Box) */}
+      <section
+        aria-label="Contact Directory"
+        className="my-auto py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16"
+      >
+        {/* LEFT COLUMN: Start a project + Availability + Site Links */}
+        <div className="lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <p className="text-base sm:text-lg font-sans text-[#D4D4D8] mb-3">
+              Want to work together?
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsFormOpen(true);
+                TacticalAudio.playRadarPing();
+              }}
+              className="group w-full flex items-center justify-between gap-4 text-left border-b border-white/20 pb-7 focus:outline-none"
+            >
+              <span className="text-4xl sm:text-6xl lg:text-[64px] font-sans font-bold tracking-tight text-white group-hover:text-orange-400 transition-colors leading-none">
+                Start a project
+              </span>
+              <ArrowUpRight className="w-10 h-10 sm:w-12 sm:h-12 text-white group-hover:text-orange-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all flex-shrink-0 stroke-[1.75]" />
+            </button>
           </div>
 
-          {/* 1. Primary Email */}
-          <div className="p-4 rounded-2xl border border-white/5 border-l-2 border-l-orange-500/40 hover:border-l-orange-500 bg-black/40 backdrop-blur-md space-y-2 group transition-all">
-            <div className="flex items-center justify-between text-[11px] text-text-secondary">
-              <span className="flex items-center space-x-1.5">
-                <Mail className="w-3.5 h-3.5 text-orange-500" />
-                <span>PRIMARY EMAIL TRANSMISSION</span>
-              </span>
-              <span className="text-orange-400">INBOX MONITORED</span>
+          {/* Sub-grid under hairline divider */}
+          <div className="grid grid-cols-2 gap-8 pt-8 text-sm sm:text-base font-sans">
+            <div className="space-y-1.5 text-text-secondary leading-relaxed">
+              <p className="text-white/90 font-medium">
+                Available for Security Engineering &amp; Internships
+              </p>
+              <p>Cybersecurity &amp; Digital Forensics</p>
+              <p className="font-mono text-xs sm:text-sm text-orange-400/90 pt-1">
+                Nemesis Portfolio 2026
+              </p>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-text-primary font-mono select-all">
-                {operative.primaryEmail}
+
+            <nav
+              aria-label="Quick portfolio links"
+              className="flex flex-col items-end space-y-2.5 text-right"
+            >
+              <Link
+                href="/"
+                onClick={() => TacticalAudio.playKeyClick("up")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                Home
+              </Link>
+              <Link
+                href="/profile"
+                onClick={() => TacticalAudio.playKeyClick("up")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                Profile
+              </Link>
+              <Link
+                href="/projects"
+                onClick={() => TacticalAudio.playKeyClick("up")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                Projects
+              </Link>
+              <Link
+                href="/technical-skills"
+                onClick={() => TacticalAudio.playKeyClick("up")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                Skills
+              </Link>
+              <Link
+                href="/experience-and-education"
+                onClick={() => TacticalAudio.playKeyClick("up")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                Experience
+              </Link>
+            </nav>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Email + Quick Actions + Social Channels */}
+        <div className="lg:col-span-5 flex flex-col justify-between lg:pt-9">
+          <div>
+            <a
+              href={`mailto:${operative.primaryEmail}`}
+              onClick={() => TacticalAudio.playTerminalBeep(820, 0.04)}
+              className="group w-full flex items-center justify-between gap-4 text-left border-b border-white/20 pb-7"
+            >
+              <span className="text-4xl sm:text-6xl lg:text-[64px] font-sans font-bold tracking-tight text-white group-hover:text-orange-400 transition-colors leading-none">
+                Email
               </span>
-              <div className="flex items-center space-x-1">
+              <ArrowUpRight className="w-10 h-10 sm:w-12 sm:h-12 text-white group-hover:text-orange-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all flex-shrink-0 stroke-[1.75]" />
+            </a>
+          </div>
+
+          {/* Sub-grid under hairline divider */}
+          <div className="grid grid-cols-2 gap-6 pt-8 text-sm sm:text-base font-sans">
+            <div className="space-y-3">
+              <div className="space-y-0.5 text-text-secondary leading-relaxed">
+                <p className="text-white/90 font-medium">Don&apos;t Like Forms?</p>
+                <p>Send me an Email.</p>
+              </div>
+
+              {/* Seamless Subtle Copy Controls */}
+              <div className="flex flex-col items-start gap-2 pt-1 font-mono text-xs">
                 <button
-                  onClick={() => copyToClipboard(operative.primaryEmail, "primaryEmail")}
-                  className="p-1.5 rounded bg-white/5 border border-white/10 hover:border-orange-500 text-text-secondary hover:text-orange-400 transition-colors flex items-center space-x-1 text-[11px]"
+                  type="button"
+                  onClick={() =>
+                    copyToClipboard(operative.primaryEmail, "primaryEmail")
+                  }
+                  className="inline-flex items-center space-x-1.5 text-white/75 hover:text-orange-400 transition-colors"
                 >
                   {copiedItem === "primaryEmail" ? (
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5 text-orange-400" />
                   )}
-                  <span>{copiedItem === "primaryEmail" ? "COPIED" : "COPY"}</span>
+                  <span>
+                    {copiedItem === "primaryEmail"
+                      ? "Primary Copied"
+                      : operative.primaryEmail}
+                  </span>
                 </button>
-                <a
-                  href={`mailto:${operative.primaryEmail}`}
-                  className="p-1.5 rounded bg-orange-600 text-white hover:bg-orange-500 transition-colors"
-                  title="Direct mailto"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
 
-          {/* 2. Alternate Encrypted Email (ProtonMail) */}
-          <div className="p-4 rounded-2xl border border-white/5 border-l-2 border-l-orange-500/40 hover:border-l-orange-500 bg-black/40 backdrop-blur-md space-y-2 group transition-all">
-            <div className="flex items-center justify-between text-[11px] text-text-secondary">
-              <span className="flex items-center space-x-1.5">
-                <Lock className="w-3.5 h-3.5 text-orange-400" />
-                <span>ALTERNATE ENCRYPTED EMAIL (PROTON)</span>
-              </span>
-              <span className="text-orange-400 font-bold">END-TO-END ZERO-ACCESS</span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-orange-400 font-mono select-all">
-                {operative.encryptedEmail}
-              </span>
-              <div className="flex items-center space-x-1">
                 <button
-                  onClick={() => copyToClipboard(operative.encryptedEmail, "protonEmail")}
-                  className="p-1.5 rounded bg-white/5 border border-white/10 hover:border-orange-500 text-text-secondary hover:text-orange-400 transition-colors flex items-center space-x-1 text-[11px]"
+                  type="button"
+                  onClick={() =>
+                    copyToClipboard(operative.encryptedEmail, "protonEmail")
+                  }
+                  className="inline-flex items-center space-x-1.5 text-white/65 hover:text-orange-400 transition-colors"
                 >
                   {copiedItem === "protonEmail" ? (
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5 text-orange-400" />
                   )}
-                  <span>{copiedItem === "protonEmail" ? "COPIED" : "COPY"}</span>
+                  <span>
+                    {copiedItem === "protonEmail"
+                      ? "Proton Copied"
+                      : "Copy ProtonMail"}
+                  </span>
                 </button>
-                <a
-                  href={`mailto:${operative.encryptedEmail}`}
-                  className="p-1.5 rounded bg-orange-600 text-white hover:bg-orange-500 transition-colors"
-                  title="Direct mailto"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
 
-          {/* 3. Direct Phone Telephony */}
-          <div className="p-4 rounded-2xl border border-white/5 border-l-2 border-l-orange-500/40 hover:border-l-orange-500 bg-black/40 backdrop-blur-md space-y-2 group transition-all">
-            <div className="flex items-center justify-between text-[11px] text-text-secondary">
-              <span className="flex items-center space-x-1.5">
-                <Phone className="w-3.5 h-3.5 text-orange-500" />
-                <span>DIRECT SECURE CELLULAR VOICE / SMS</span>
-              </span>
-              <span className="text-text-secondary">TELEPHONY</span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-text-primary font-mono select-all">
-                {operative.phone}
-              </span>
-              <button
-                onClick={() => copyToClipboard(operative.phone, "phone")}
-                className="p-1.5 rounded bg-white/5 border border-white/10 hover:border-orange-500 text-text-secondary hover:text-orange-400 transition-colors flex items-center space-x-1 text-[11px]"
-              >
-                {copiedItem === "phone" ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{copiedItem === "phone" ? "COPIED" : "COPY"}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 4. GitHub & LinkedIn Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* GitHub */}
-            <div className="p-4 rounded-xl border border-[#282830] bg-[#141418] space-y-2">
-              <div className="flex items-center justify-between text-[11px] text-text-secondary">
-                <span className="flex items-center space-x-1">
-                  <Github className="w-3.5 h-3.5 text-tactical-orange" />
-                  <span>GITHUB NODE</span>
-                </span>
-              </div>
-              <div className="text-xs font-bold text-text-primary truncate">
-                devil-net
-              </div>
-              <div className="flex items-center justify-between pt-1">
-                <a
-                  href={operative.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-tactical-orange hover:underline text-[11px] font-bold flex items-center space-x-1"
-                >
-                  <span>VISIT PROFILE</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
                 <button
-                  onClick={() => copyToClipboard(operative.github, "github")}
-                  className="text-text-secondary hover:text-tactical-orange p-1 rounded"
-                  title="Copy GitHub URL"
+                  type="button"
+                  onClick={() => {
+                    setIsPgpOpen(true);
+                    TacticalAudio.playKeyClick("down");
+                  }}
+                  className="inline-flex items-center space-x-1.5 text-orange-400 hover:text-orange-300 transition-colors pt-0.5"
                 >
-                  {copiedItem === "github" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
+                  <Key className="w-3.5 h-3.5" />
+                  <span>View PGP Key</span>
                 </button>
               </div>
             </div>
 
-            {/* LinkedIn */}
-            <div className="p-4 rounded-xl border border-[#282830] bg-[#141418] space-y-2">
-              <div className="flex items-center justify-between text-[11px] text-text-secondary">
-                <span className="flex items-center space-x-1">
-                  <Linkedin className="w-3.5 h-3.5 text-tactical-orange" />
-                  <span>LINKEDIN IDENTITY</span>
-                </span>
-              </div>
-              <div className="text-xs font-bold text-text-primary truncate">
-                dhanush-gurudu
-              </div>
-              <div className="flex items-center justify-between pt-1">
-                <a
-                  href={operative.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-tactical-orange hover:underline text-[11px] font-bold flex items-center space-x-1"
-                >
-                  <span>CONNECT</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-                <button
-                  onClick={() => copyToClipboard(operative.linkedin, "linkedin")}
-                  className="text-text-secondary hover:text-tactical-orange p-1 rounded"
-                  title="Copy LinkedIn URL"
-                >
-                  {copiedItem === "linkedin" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Simulated PGP Key Box */}
-          <div className="p-4 rounded-2xl border border-white/5 border-l-2 border-l-orange-500/40 bg-black/40 backdrop-blur-md space-y-2">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-tactical-orange font-bold flex items-center space-x-1">
-                <Key className="w-3.5 h-3.5 text-tactical-orange" />
-                <span>NEMESIS PGP PUBLIC KEY BLOCK [4096-BIT]</span>
-              </span>
-              <button
-                onClick={() => copyToClipboard(PGP_PUBLIC_KEY, "pgp")}
-                className="text-text-secondary hover:text-tactical-orange p-1 rounded flex items-center space-x-1 text-[10px]"
+            <div className="flex flex-col items-end space-y-2.5 text-right">
+              <a
+                href={operative.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => TacticalAudio.playKeyClick("down")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
               >
-                {copiedItem === "pgp" ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3 h-3" />
-                )}
-                <span>{copiedItem === "pgp" ? "KEY COPIED" : "COPY KEY"}</span>
-              </button>
+                GitHub
+              </a>
+              <a
+                href={operative.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => TacticalAudio.playKeyClick("down")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={`mailto:${operative.encryptedEmail}`}
+                onClick={() => TacticalAudio.playKeyClick("down")}
+                className="text-white/85 hover:text-orange-400 transition-colors"
+              >
+                ProtonMail
+              </a>
             </div>
-            <pre className="text-[10px] text-[#7A7A8A] bg-[#08080A] p-2.5 rounded border border-[#202028] overflow-x-auto select-all leading-tight">
-              {PGP_PUBLIC_KEY}
-            </pre>
           </div>
         </div>
+      </section>
 
-        {/* Right Column (6 cols): Minimalist Terminal Message Transmitter */}
-        <div className="lg:col-span-6 space-y-4">
-          <div className="rounded-2xl border border-white/5 border-l-2 border-l-orange-500 bg-black/40 backdrop-blur-md overflow-hidden font-mono text-xs">
-            {/* Terminal Window Header */}
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#0F0F13] border-b border-[#282830]">
-              <div className="flex items-center space-x-2">
-                <Terminal className="w-3.5 h-3.5 text-tactical-orange" />
-                <span className="text-text-primary font-bold">
-                  nemesis@devil-net:~/comms# transmit-message
-                </span>
+      {/* Seamless Bottom Footer Row: Copyright + Resume (no arrow) */}
+      <footer className="flex flex-wrap items-center justify-between gap-4 pt-8 border-t border-white/10 text-xs sm:text-sm font-sans text-text-secondary">
+        <div>
+          &copy; 2026 All rights reserved &mdash;{" "}
+          <span className="text-white/90">{operative.legalName}</span>{" "}
+          <span className="font-mono text-orange-400">// {operative.codename}</span>
+        </div>
+
+        <a
+          href="/certificates/temp resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => TacticalAudio.playTerminalBeep(880, 0.05)}
+          className="text-white/90 hover:text-orange-400 font-medium transition-colors"
+        >
+          Resume
+        </a>
+      </footer>
+
+      {/* MODAL 1: Start a Project / Message Transmitter */}
+      {isFormOpen && (
+        <div
+          onClick={() => setIsFormOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Start a project message form"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-white/15 border-l-2 border-l-orange-500 bg-[#121216] overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0D0D11] border-b border-white/10 font-mono text-xs">
+              <div className="flex items-center space-x-2 text-orange-400 font-bold">
+                <Terminal className="w-4 h-4" />
+                <span>TRANSMIT PROJECT BRIEF</span>
               </div>
-              <span className="text-[10px] text-tactical-orange font-bold">
-                PORT 443 [OPEN]
-              </span>
+              <button
+                type="button"
+                onClick={() => setIsFormOpen(false)}
+                className="p-1 rounded text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Close form"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Transmitter Form */}
-            <form onSubmit={handleTransmit} className="p-5 space-y-4">
-              <div className="space-y-1">
-                <label className="text-text-secondary text-[11px] block uppercase">
-                  SENDER IDENTITY / CALLSIGN
+            <form onSubmit={handleTransmit} className="p-6 space-y-4 font-sans">
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono uppercase text-text-secondary block">
+                  Your Name / Organization
                 </label>
                 <input
                   type="text"
                   required
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
-                  placeholder="e.g. Recruiter, Security Researcher, Cyber Operative"
-                  className="w-full bg-[#0A0A0D] border border-[#282830] focus:border-tactical-orange rounded-lg px-3 py-2 text-text-primary text-xs focus:outline-none placeholder:text-text-secondary/40 font-mono"
+                  placeholder="e.g. Security Team, Recruiter, Engineer"
+                  className="w-full bg-[#0A0A0D] border border-white/15 focus:border-orange-500 rounded-lg px-3.5 py-2.5 text-white text-sm focus:outline-none placeholder:text-text-secondary/50"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-text-secondary text-[11px] block uppercase">
-                  RETURN CONTACT FREQUENCY (EMAIL / MATRIX HANDLE)
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono uppercase text-text-secondary block">
+                  Return Email Address
                 </label>
                 <input
                   type="email"
                   required
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
-                  placeholder="your.email@organization.com"
-                  className="w-full bg-[#0A0A0D] border border-[#282830] focus:border-tactical-orange rounded-lg px-3 py-2 text-text-primary text-xs focus:outline-none placeholder:text-text-secondary/40 font-mono"
+                  placeholder="you@company.com"
+                  className="w-full bg-[#0A0A0D] border border-white/15 focus:border-orange-500 rounded-lg px-3.5 py-2.5 text-white text-sm focus:outline-none placeholder:text-text-secondary/50"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-text-secondary text-[11px] block uppercase">
-                  PAYLOAD / TRANSMISSION MESSAGE
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono uppercase text-text-secondary block">
+                  Project Scope or Inquiry
                 </label>
                 <textarea
                   required
                   rows={4}
                   value={transmissionMsg}
                   onChange={(e) => setTransmissionMsg(e.target.value)}
-                  placeholder="State your technical objective, project invitation, or security inquiry..."
-                  className="w-full bg-[#0A0A0D] border border-[#282830] focus:border-tactical-orange rounded-lg px-3 py-2 text-text-primary text-xs focus:outline-none placeholder:text-text-secondary/40 font-mono resize-none leading-relaxed"
+                  placeholder="Share role details, security project goals, or collaboration ideas..."
+                  className="w-full bg-[#0A0A0D] border border-white/15 focus:border-orange-500 rounded-lg px-3.5 py-2.5 text-white text-sm focus:outline-none placeholder:text-text-secondary/50 resize-none leading-relaxed"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isTransmitting}
-                className="w-full py-2.5 px-4 rounded-lg bg-tactical-orange text-background hover:bg-glow-orange font-bold text-xs font-mono transition-all flex items-center justify-center space-x-2 shadow-orange-glow-sm disabled:opacity-50"
+                className="w-full py-3 px-4 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-mono font-bold text-xs sm:text-sm transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
               >
-                {isTransmitting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin" />
-                    <span>ENCRYPTING & TRANSMITTING...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>DISPATCH ENCRYPTED TRANSMISSION</span>
-                  </>
-                )}
+                <Send className="w-4 h-4" />
+                <span>
+                  {isTransmitting ? "PREPARING TRANSMISSION..." : "SEND MESSAGE VIA EMAIL"}
+                </span>
               </button>
-            </form>
 
-            {/* Terminal Transmission Stream Output */}
-            {transmissionLogs.length > 0 && (
-              <div className="px-5 py-3 bg-[#08080B] border-t border-[#282830] space-y-1 text-[11px] font-mono">
-                <div className="text-[10px] text-text-secondary">
-                  TRANSMISSION CONSOLE LOG //
+              {transmissionLogs.length > 0 && (
+                <div className="p-3 rounded-lg bg-[#09090C] border border-white/10 font-mono text-xs space-y-1">
+                  {transmissionLogs.map((log, i) => (
+                    <div
+                      key={i}
+                      className={
+                        log.includes("READY")
+                          ? "text-emerald-400 font-bold"
+                          : "text-orange-400"
+                      }
+                    >
+                      &gt; {log}
+                    </div>
+                  ))}
                 </div>
-                {transmissionLogs.map((log, idx) => (
-                  <div
-                    key={idx}
-                    className={
-                      log.includes("SUCCESSFULLY")
-                        ? "text-emerald-400 font-bold"
-                        : "text-tactical-orange"
-                    }
-                  >
-                    ❯ {log}
-                  </div>
-                ))}
-              </div>
-            )}
+              )}
+            </form>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* MODAL 2: PGP Public Key Block */}
+      {isPgpOpen && (
+        <div
+          onClick={() => setIsPgpOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Nemesis PGP Public Key"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#121216] overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0D0D11] border-b border-white/10 font-mono text-xs">
+              <div className="flex items-center space-x-2 text-orange-400 font-bold">
+                <Key className="w-4 h-4" />
+                <span>NEMESIS PGP PUBLIC KEY [4096-BIT]</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPgpOpen(false)}
+                className="p-1 rounded text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Close PGP modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <pre className="text-xs font-mono text-[#D4D4D8] bg-[#09090C] p-4 rounded-lg border border-white/10 overflow-x-auto select-all leading-relaxed">
+                {PGP_PUBLIC_KEY}
+              </pre>
+              <button
+                type="button"
+                onClick={() => copyToClipboard(PGP_PUBLIC_KEY, "pgp")}
+                className="w-full py-2.5 rounded-lg bg-[#1A1A22] hover:bg-[#23232D] border border-white/15 hover:border-orange-500/60 font-mono text-xs font-bold text-white flex items-center justify-center space-x-2 transition-colors"
+              >
+                {copiedItem === "pgp" ? (
+                  <Check className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Copy className="w-4 h-4 text-orange-400" />
+                )}
+                <span>{copiedItem === "pgp" ? "PGP KEY COPIED" : "COPY PGP PUBLIC KEY"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

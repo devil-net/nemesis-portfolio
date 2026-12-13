@@ -60,7 +60,7 @@ function createBadgeTexture() {
   ctx.fillStyle = "#8E8E98";
   ctx.font = "16px monospace";
   ctx.fillText("NFSU CS & CYBER SECURITY", 256, 485);
-  ctx.fillText("ACADEMIC CGPA: 8.36 / 10", 256, 512);
+  ctx.fillText("ACADEMIC CGPA: 8.07", 256, 512);
 
   // Barcode
   ctx.fillStyle = "#EDEDEF";

@@ -52,7 +52,7 @@ export default function ExperienceEducationPage() {
           <h1 className="text-2xl sm:text-3xl font-sans font-bold text-text-primary tracking-tight">
             GIT LOG TIMELINE & ACADEMIC REPOSITORY
           </h1>
-          <p className="text-xs font-mono text-text-secondary">
+          <p className="text-sm font-mono text-text-secondary">
             Command execution: <code className="text-orange-500">git log --graph --all --decorate --format=fuller</code>
           </p>
         </div>
@@ -154,16 +154,16 @@ export default function ExperienceEducationPage() {
 
                         {/* Title & Institution */}
                         <div>
-                          <h3 className="text-sm font-sans font-bold text-text-primary group-hover:text-glow-orange transition-colors">
+                          <h3 className="text-base font-sans font-bold text-text-primary group-hover:text-glow-orange transition-colors">
                             {item.title}
                           </h3>
-                          <div className="text-xs text-tactical-orange font-medium">
+                          <div className="text-sm text-tactical-orange font-medium">
                             {item.institution}
                           </div>
                         </div>
 
                         {/* Metric Badge */}
-                        <div className="inline-block px-2 py-0.5 rounded bg-[#0E0E10] border border-[#282830] text-[11px] text-text-secondary">
+                        <div className="inline-block px-2.5 py-1 rounded bg-[#0E0E10] border border-[#282830] text-xs text-text-secondary">
                           <span className="text-glow-orange font-bold">METRIC:</span> {item.metric}
                         </div>
                       </div>
@@ -206,8 +206,8 @@ export default function ExperienceEducationPage() {
             </div>
 
             {/* Metadata Fields */}
-            <div className="relative z-10 space-y-3">
-              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
+            <div className="relative z-10 space-y-3 text-sm">
+              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-1.5">
                 <div>
                   <span className="text-text-secondary">Commit:</span>{" "}
                   <span className="text-orange-400 font-bold">
@@ -233,8 +233,8 @@ export default function ExperienceEducationPage() {
               </div>
 
               {/* Diff Code View */}
-              <div className="p-4 rounded-xl bg-black/50 border border-white/5 space-y-2">
-                <div className="text-[10px] text-text-secondary border-b border-white/5 pb-1">
+              <div className="p-4 rounded-xl bg-black/50 border border-white/5 space-y-2 text-xs sm:text-sm">
+                <div className="text-xs text-text-secondary border-b border-white/5 pb-1">
                   diff --git a/{selectedCommit.commitHash} b/{selectedCommit.commitHash}
                 </div>
                 <div className="text-emerald-400">

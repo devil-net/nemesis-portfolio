@@ -67,10 +67,13 @@ export default function TacticalBranchedNav() {
 
   const handleSelect = (value: string) => {
     TacticalAudio.playTerminalBeep(700, 0.04);
+    setIsCollapsed(true);
     if (value && value !== pathname) {
       router.push(value);
     }
   };
+
+  const resolvedNavRoute = pathname?.startsWith("/projects") ? "/projects" : pathname;
 
   return (
     <>
@@ -81,12 +84,12 @@ export default function TacticalBranchedNav() {
             setIsCollapsed(false);
             TacticalAudio.playKeyClick("down");
           }}
-          className="fixed top-4 left-4 z-40 flex items-center space-x-2 px-3 py-2 rounded-xl bg-black/85 backdrop-blur-md border border-white/10 hover:border-orange-500 text-xs font-mono text-white/80 hover:text-orange-400 transition-all shadow-2xl group animate-fadeIn"
+          className="fixed top-4 left-4 z-40 flex items-center space-x-2 px-3.5 py-2.5 rounded-xl bg-black/85 backdrop-blur-md border border-white/10 hover:border-orange-500 text-xs sm:text-sm font-mono text-white/85 hover:text-orange-400 transition-all shadow-2xl group animate-fadeIn"
           title="Open ctOS Navigation Rail"
         >
           <span className="w-2 h-2 rounded-full bg-orange-500 group-hover:animate-ping" />
-          <span className="font-bold text-[11px] tracking-wider">MENU</span>
-          <ChevronRight className="w-3.5 h-3.5 text-orange-500 group-hover:translate-x-0.5 transition-transform" />
+          <span className="font-bold text-xs tracking-wider">MENU</span>
+          <ChevronRight className="w-4 h-4 text-orange-500 group-hover:translate-x-0.5 transition-transform" />
         </button>
       )}
 
@@ -96,11 +99,11 @@ export default function TacticalBranchedNav() {
           isCollapsed ? "-translate-x-[calc(100%+32px)] opacity-0 pointer-events-none" : "translate-x-0 opacity-100"
         }`}
       >
-        <div className="bg-black/80 backdrop-blur-md rounded-2xl border border-white/10 border-l-2 border-l-orange-500/80 p-3 shadow-2xl min-w-[245px]">
+        <div className="bg-black/85 backdrop-blur-md rounded-2xl border border-white/10 border-l-2 border-l-orange-500/80 p-4 shadow-2xl min-w-[285px]">
           {/* Header indicator & Collapse trigger */}
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 font-mono text-[10px]">
-            <div className="flex items-center space-x-1.5 text-orange-500 font-bold">
-              <Shield className="w-3.5 h-3.5" />
+          <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10 font-mono text-xs">
+            <div className="flex items-center space-x-2 text-orange-500 font-bold">
+              <Shield className="w-4 h-4" />
               <span>ctOS NAV // RAIL</span>
             </div>
 
@@ -109,11 +112,11 @@ export default function TacticalBranchedNav() {
                 setIsCollapsed(true);
                 TacticalAudio.playKeyClick("up");
               }}
-              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-white/5 hover:bg-orange-500/20 text-white/60 hover:text-orange-400 transition-colors"
+              className="flex items-center space-x-1 px-2 py-1 rounded bg-white/5 hover:bg-orange-500/20 text-white/70 hover:text-orange-400 transition-colors"
               title="Close Navigation Rail"
             >
-              <ChevronLeft className="w-3 h-3" />
-              <span className="text-[9px]">CLOSE</span>
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-bold">CLOSE</span>
             </button>
           </div>
 
@@ -121,18 +124,18 @@ export default function TacticalBranchedNav() {
           <BranchedMenu
             items={MENU_ITEMS}
             defaultOpen={[0, 1, 2, 3, 4]}
-            defaultActive={pathname}
+            defaultActive={resolvedNavRoute}
             onSelect={handleSelect}
             color="#EDEDEF"
             accentColor="#EA580C"
             lineColor="#2E2E36"
-            width={220}
-            rowHeight={32}
-            indent={30}
+            width={255}
+            rowHeight={36}
+            indent={32}
             trunk={12}
             radius={8}
             lineWidth={1.5}
-            fontSize={12}
+            fontSize={14}
           />
         </div>
       </aside>

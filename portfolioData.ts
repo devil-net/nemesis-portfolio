@@ -1,15 +1,6 @@
-export interface Project {
-  id: string;
-  slug: string;
-  title: string;
-  subtitle: string;
-  category: "Forensics" | "Security Engineering" | "AI & Web" | "Cyber Education";
-  technologies: string[];
-  highlights: string[];
-  githubUrl: string;
-  liveUrl?: string;
-  featured: boolean;
-}
+import { projectsDossiers, type ProjectDossier } from "@/data/projects";
+
+export type Project = ProjectDossier;
 
 export interface CertificationMilestone {
   id: string;
@@ -23,6 +14,15 @@ export interface CertificationMilestone {
   badgeType: "Certification" | "Job Simulation" | "Achievement";
 }
 
+export interface CompetitiveAchievement {
+  id: string;
+  title: string;
+  category: "Hackathon" | "CTF" | "Platform";
+  rankOrStatus: string;
+  period: string;
+  details: string;
+}
+
 export const portfolioData = {
   // 1. OPERATIVE PROFILE & RAW AGENT DOSSIER (/profile)
   operative: {
@@ -32,19 +32,19 @@ export const portfolioData = {
     role: "Cybersecurity | Digital Forensics | Security Engineering",
     location: "Delhi, India",
     status: "ACTIVE OPERATIVE",
-    phone: "+91 9550295443",
     primaryEmail: "dhanushgurudu@gmail.com",
     encryptedEmail: "nemesisT_T@protonmail.com",
     github: "https://github.com/devil-net",
     linkedin: "https://www.linkedin.com/in/dhanush-gurudu",
     summary:
-      "Computer Science and Cybersecurity undergraduate at the National Forensic Sciences University with experience building security-focused applications, AI-powered web platforms, and digital-forensics prototypes. Interested in web application security, network analysis, reverse engineering, secure systems engineering, and applied cybersecurity research. Uses Python, C/C++, JavaScript, Linux, and security-testing tools to investigate technical problems and develop practical solutions.",
+      "I approach cybersecurity with a curiosity-driven, hands-on mindset: understand how systems work, question how they can fail, and learn by investigating those weaknesses. I actively take part in CTFs, hackathons, and practical security challenges across penetration testing, reverse engineering, malware analysis, network investigation, and command-and-control concepts. I value experimentation, persistence, and learning through real technical problems over simply following tools or checklists.",
     researchInterests: [
-      "IoT Security",
-      "Malware Analysis",
-      "Reverse Engineering",
-      "Security Automation",
-      "Web Application Security & Network Forensics"
+      "Reverse Engineering & Malware Analysis",
+      "Red Teaming & Penetration Testing",
+      "Vulnerability Assessment & Threat Intelligence",
+      "Network Analysis & Digital Forensics",
+      "Command & Control Frameworks & APT Profiling",
+      "Cryptography & Steganography"
     ],
     characterInspirations: [
       { title: "Straw Hat Crew", franchise: "One Piece", tag: "Freedom & Crew Loyalty", aesthetic: "Wanted Poster / Gear 5" },
@@ -58,14 +58,14 @@ export const portfolioData = {
   educationAndExperience: [
     {
       commitHash: "a9f84d2",
-      title: "B.Tech — Computer Science and Cyber Security",
-      institution: "National Forensic Sciences University (NFSU)",
+      title: "B.Tech in Computer Science and Cyber Security",
+      institution: "National Forensic Sciences University (NFSU), Delhi",
       period: "2024 – 2029",
-      status: "Third Year / Fifth Semester",
-      metric: "CGPA: 8.36 / 10",
+      status: "Active Undergraduate",
+      metric: "CGPA: 8.07",
       highlights: [
-        "Specializing in Digital Forensics, Network Security, Reverse Engineering, and Cryptography.",
-        "Active participant in competitive hackathons, technical project exhibitions, and CTF competitions."
+        "Focus areas: Reverse Engineering, Malware Analysis, Red Teaming, Penetration Testing, Digital Forensics, Network Analysis, and Cryptography.",
+        "Active competitor in CTFs and hackathons (SIH Internal Shortlisted 2025 & 2026, Redfox CTF Top 20, HTB Benchmark Top 130, BearCTF #92)."
       ]
     },
     {
@@ -92,105 +92,15 @@ export const portfolioData = {
     }
   ],
 
-  // 3. PROJECTS SHOWCASE (/projects)
-  projects: [
-    {
-      id: "proj-01",
-      slug: "universal-share",
-      title: "Universal Share",
-      subtitle: "Secure Cross-Device File Transfer",
-      category: "Security Engineering",
-      technologies: ["Android", "Java/Kotlin", "TCP Sockets", "mDNS/DNS-SD", "ECDH", "AES-256-GCM"],
-      highlights: [
-        "Designed a cross-device sharing workflow with local-network device discovery and installation-identity-based peer deduplication.",
-        "Developed the protocol and security design around device pairing, cryptographic identity, shared-secret establishment, and authenticated encryption.",
-        "Planned transfer-engine capabilities including chunking, resumable transfers, session management, and transfer persistence."
-      ],
-      githubUrl: "https://github.com/devil-net",
-      featured: true
-    },
-    {
-      id: "proj-02",
-      slug: "byteshark",
-      title: "ByteShark",
-      subtitle: "Network Forensics Workstation",
-      category: "Forensics",
-      technologies: ["Electron", "React", "Node.js", "Python", "PCAP Analysis", "Vercel"],
-      highlights: [
-        "Designed a desktop workflow for investigating packet captures and network conversations.",
-        "Planned analysis views for IP endpoints, protocols, ports, and extracted media, with forensic export capabilities.",
-        "Focused on making network evidence easier to inspect through a dedicated desktop interface."
-      ],
-      githubUrl: "https://github.com/devil-net",
-      featured: true
-    },
-    {
-      id: "proj-03",
-      slug: "cyberforensics-workstation",
-      title: "CyberForensics Workstation",
-      subtitle: "Windows Desktop Forensic Recovery Suite",
-      category: "Forensics",
-      technologies: ["C#", ".NET 8", "WPF", "The Sleuth Kit", "PhotoRec"],
-      highlights: [
-        "Designed a Windows desktop forensic workstation with a WPF interface and a manifest-based approach to external forensic tools.",
-        "Organized the application around forensic recovery workflows and integration with established open-source utilities."
-      ],
-      githubUrl: "https://github.com/devil-net",
-      featured: true
-    },
-    {
-      id: "proj-04",
-      slug: "veriscope",
-      title: "Veriscope",
-      subtitle: "AI-Based News Authenticity Analysis",
-      category: "AI & Web",
-      technologies: ["React", "Tailwind CSS", "NLP", "Vercel"],
-      highlights: [
-        "Built an AI-powered web platform intended to identify potentially misleading news content.",
-        "Integrated an NLP-based text-classification model and developed the frontend in React and Tailwind CSS.",
-        "Deployed the web application using Vercel."
-      ],
-      githubUrl: "https://github.com/devil-net",
-      featured: true
-    },
-    {
-      id: "proj-05",
-      slug: "the-hidden-bytes",
-      title: "The Hidden Bytes",
-      subtitle: "Steganography Analysis & File Triage Platform",
-      category: "Forensics",
-      technologies: ["Web Technologies", "Metadata Extraction", "Binary Inspection", "Steganography"],
-      highlights: [
-        "Developed a web-based steganography-analysis platform for CTF and digital-forensics workflows.",
-        "Integrated functionality for metadata extraction and binary inspection to support initial file triage."
-      ],
-      githubUrl: "https://github.com/devil-net",
-      featured: true
-    },
-    {
-      id: "proj-06",
-      slug: "cyber-pocket-lab",
-      title: "Cyber Pocket Lab",
-      subtitle: "Interactive CLI & Security Tooling Trainer (Google AI Studio)",
-      category: "Cyber Education",
-      technologies: ["Google AI Studio", "Gemini API", "React", "TypeScript", "Security Tooling"],
-      highlights: [
-        "Built an interactive AI-powered pocket laboratory in Google AI Studio designed to help learners understand complex cybersecurity tools and CLI commands.",
-        "Provides guided explanations, command breakdowns, and safe simulation scenarios for offensive and defensive security utilities (e.g., Steghide, Binwalk, Burp Suite, Nmap)."
-      ],
-      githubUrl: "https://github.com/devil-net",
-      featured: true
-    }
-  ] as Project[],
+  // 3. PROJECTS SHOWCASE (/projects & /projects/[slug])
+  projects: projectsDossiers,
 
-  // 4. THE WORLD TREE SKILLS STRUCTURE (/technical-skills)
+  // 4. TECHNICAL SKILLS STRUCTURE (/technical-skills)
   worldTreeSkills: {
-    // CENTER TRUNK: Core Systems & Languages
     trunk: {
       label: "Core Systems & Languages",
       nodes: ["Python", "C / C++", "JavaScript", "Bash", "C#", "Linux", "Kali Linux", "Windows"]
     },
-    // UPPER CANOPY (BRANCHES - "THE GOOD SIDE"): Radiant Solar Orange & White (#FF7700 -> #FFFFFF)
     branches: [
       {
         category: "Web & Desktop Application Engineering",
@@ -201,40 +111,34 @@ export const portfolioData = {
         category: "Cloud, DevOps & AI Architecture",
         color: "#FFAA33",
         skills: ["Docker", "Vercel", "Railway", "Google Cloud", "GitHub / CodeRabbit", "Model Context Protocol (MCP)", "NLP & Google AI Studio"]
-      },
-      {
-        category: "Hobbies & Creative Pursuits (Expandable)",
-        color: "#FFFFFF",
-        skills: ["Anime & Manga Sketching", "Christopher Nolan Film Analysis", "CTF Challenge Design", "Strategy & Supercell Gaming"]
       }
     ],
-    // UNDERGROUND ROOTS ("THE DARK SIDE" - OFFENSIVE & FORENSICS): Deep Crimson & Ember (#FF2200 -> #990000)
     roots: [
       {
-        category: "Red-Team & C2 Frameworks",
+        category: "Red Teaming, Pentesting & C2 Frameworks",
         color: "#FF2200",
-        skills: ["Sliver C2", "Havoc C2", "Metasploit Framework (msfconsole)", "Burp Suite"]
+        skills: ["Red Teaming", "Penetration Testing", "Vulnerability Assessment", "Command & Control Frameworks", "Sliver C2", "Havoc C2", "Metasploit Framework (msfconsole)", "Burp Suite"]
       },
       {
-        category: "Reverse Engineering & Binary Exploitation",
+        category: "Reverse Engineering & Malware Analysis",
         color: "#E61900",
-        skills: ["Ghidra", "Binary Ninja", "Binary Inspection", "Malware Triage"]
+        skills: ["Reverse Engineering", "Malware Analysis", "Ghidra", "Binary Ninja", "Binary Inspection", "Threat Intelligence", "APT Profiling"]
       },
       {
-        category: "Digital Forensics & Recovery",
+        category: "Digital Forensics, Recovery & Steganography",
         color: "#CC1100",
-        skills: ["Autopsy", "The Sleuth Kit (TSK)", "PhotoRec", "Steganography", "Metadata Analysis"]
+        skills: ["Digital Forensics", "Autopsy", "The Sleuth Kit (TSK)", "PhotoRec", "Cryptography & Steganography", "Metadata Analysis"]
       },
       {
-        category: "Network Analysis & Cryptography",
+        category: "Network Analysis & Defensive Ops",
         color: "#FF4400",
-        skills: ["Wireshark", "TCPDump", "PCAP Analysis", "TCP/IP", "ECDH & AES-256-GCM", "OSINT"]
+        skills: ["Network Analysis", "Wireshark", "TCPDump", "PCAP Analysis", "TCP/IP", "ECDH & AES-256-GCM", "OSINT"]
       }
     ]
   },
 
   // 5. TREASURE MAP MILESTONES (/certifications-and-achievements)
-  // Ordered chronologically along the winding Grand Line SVG Trail
+  // Top 7 primary waypoints positioned along the Grand Line SVG Trail + extended dossier entries
   treasureMapMilestones: [
     {
       id: "mile-01",
@@ -248,64 +152,130 @@ export const portfolioData = {
     },
     {
       id: "mile-02",
-      title: "Introduction to Model Context Protocol (MCP)",
-      issuer: "Anthropic (via Skilljar)",
-      issueDate: "September 29, 2025",
+      title: "Introduction & Advanced Concepts of MCP",
+      issuer: "Claude Academy (Anthropic)",
+      issueDate: "2025 – 2026",
       credentialId: "9u9a6y9zzfzy",
       verifyUrl: "https://verify.skilljar.com/c/9u9a6y9zzfzy",
-      details: "Official Anthropic certification validating architecture and integration of Model Context Protocol servers and AI tooling.",
+      details: "Completed both Introduction to MCP and Advanced Concepts of MCP from Claude Academy, validating server architecture, tool protocols, and AI agent integrations.",
       coordinate: { x: 620, y: 320 },
       badgeType: "Certification"
     },
     {
       id: "mile-03",
-      title: "Introduction to Network Analysis",
+      title: "Blue Team Junior Analyst (Network Analysis & OSINT)",
       issuer: "Security Blue Team",
-      issueDate: "December 16, 2025",
-      credentialId: "853363659",
-      details: "Validated networking fundamentals and ability to analyze PCAPs using Wireshark and TCPDump, including malicious traffic from a mock compromised system.",
+      issueDate: "2025 – 2026",
+      credentialId: "853363659 | 758735264",
+      details: "Earned the Blue Team Junior Analyst certification alongside Security Blue Team Network Analysis (Wireshark/TCPDump PCAP triage) and OSINT modules.",
       coordinate: { x: 220, y: 510 },
       badgeType: "Certification"
     },
     {
       id: "mile-04",
-      title: "Introduction to OSINT",
-      issuer: "Security Blue Team",
-      issueDate: "January 13, 2026",
-      credentialId: "758735264",
-      details: "Demonstrated proficiency in Open-Source Intelligence (OSINT) data collection, tooling, techniques, and defensive/offensive operational use cases.",
-      coordinate: { x: 660, y: 690 },
-      badgeType: "Certification"
-    },
-    {
-      id: "mile-05",
       title: "AWS Solutions Architecture Job Simulation",
       issuer: "Amazon Web Services (Forage)",
       issueDate: "January 24, 2026",
       credentialId: "Enrolment: G6hjRpkbED09R2TF9 | User: ZG2atpKj2fBjEjH7T",
       details: "Completed practical engineering tasks in designing a simple, scalable cloud hosting architecture.",
-      coordinate: { x: 240, y: 880 },
+      coordinate: { x: 660, y: 690 },
       badgeType: "Job Simulation"
     },
     {
-      id: "mile-06",
-      title: "Pre Security Learning Path",
+      id: "mile-05",
+      title: "Pre Security & SOC Level 1",
       issuer: "TryHackMe",
-      issueDate: "September 28, 2026",
+      issueDate: "2026",
       credentialId: "THM-ZDAALZ6R3U",
-      details: "Completed 19 hours 10 minutes of hands-on cybersecurity, networking, Linux, and web security fundamentals. Signed by Ben Spring (CEO) & Ashu Savani (CTO).",
+      details: "Completed TryHackMe Pre Security and SOC Level 1 learning paths covering networking, Linux, SIEM triage, alert investigation, and defensive operations.",
+      coordinate: { x: 240, y: 880 },
+      badgeType: "Certification"
+    },
+    {
+      id: "mile-06",
+      title: "Jr. Penetration Tester (Top 4% TryHackMe)",
+      issuer: "TryHackMe",
+      issueDate: "2026",
+      credentialId: "THM-JR-PENTESTER",
+      details: "Completed Jr. Penetration Tester certification path covering web exploitation, privilege escalation, network pivoting, and Active Directory fundamentals while ranking Top 4% on TryHackMe.",
       coordinate: { x: 600, y: 1060 },
       badgeType: "Certification"
     },
     {
       id: "mile-07",
-      title: "Mastering Generative AI & ChatGPT (5-Week Course) + Competitive Honors",
-      issuer: "Course Certification / PromptWars 2.0 / HackornCTF / SIH",
+      title: "Mastering GenAI + Competitive CTF & SIH Honors",
+      issuer: "SIH / HTB / Redfox CTF / BearCTF",
       issueDate: "2025 – 2026",
       credentialId: "NEMESIS-HONORS",
-      details: "Completed 5-week Mastering Generative AI & ChatGPT course; secured 3rd Prize in PromptWars 2.0 Delhi using Google AI Studio; competed in HackornCTF, Smart India Hackathon, and India AI Impact Summit.",
+      details: "SIH Internal Shortlisted (2025 & 2026); Redfox CTF Top 20; HTB Global Cyber Skills Benchmark 2025 Top 130; HTB Operation Blackout #135/769; BearCTF 2025 #92; Mastering Generative AI & ChatGPT (5-Week Course).",
       coordinate: { x: 400, y: 1250 },
       badgeType: "Achievement"
     }
-  ] as CertificationMilestone[]
+  ] as CertificationMilestone[],
+
+  // 6. FULL RESUME CERTIFICATIONS & COMPETITIVE ACHIEVEMENTS DIRECTORY
+  resumeCertifications: [
+    { name: "Jr. Penetration Tester", issuer: "TryHackMe" },
+    { name: "SOC Level 1", issuer: "TryHackMe" },
+    { name: "Blue Team Junior Analyst", issuer: "Security Blue Team" },
+    { name: "Pre Security", issuer: "TryHackMe", pdf: "/certificates/pre security.pdf" },
+    { name: "Introduction to MCP", issuer: "Claude Academy", pdf: "/certificates/mcp.pdf", verifyUrl: "https://verify.skilljar.com/c/9u9a6y9zzfzy" },
+    { name: "Advanced Concepts of MCP", issuer: "Claude Academy" },
+    { name: "Mastering Generative AI and ChatGPT (5-Week Course)", issuer: "Certification", pdf: "/certificates/chatgpt.pdf" },
+    { name: "Introduction to Network Analysis", issuer: "Security Blue Team", pdf: "/certificates/Introduction to Network Analysis-course.pdf" },
+    { name: "Introduction to OSINT", issuer: "Security Blue Team", pdf: "/certificates/Introduction to OSINT-course.pdf" },
+    { name: "Deloitte Cyber Job Simulation", issuer: "Deloitte (Forage)", pdf: "/certificates/delloit simulation.pdf" },
+    { name: "AWS Solutions Architecture Job Simulation", issuer: "AWS (Forage)", pdf: "/certificates/solution architect.pdf" },
+  ],
+
+  competitiveAchievements: [
+    {
+      id: "ach-01",
+      title: "Smart India Hackathon (SIH)",
+      category: "Hackathon",
+      rankOrStatus: "Internal Shortlisted",
+      period: "2025 & 2026",
+      details: "Selected across consecutive internal NFSU qualifying rounds for applied security and forensic system prototypes.",
+    },
+    {
+      id: "ach-02",
+      title: "Redfox CTF",
+      category: "CTF",
+      rankOrStatus: "Top 20",
+      period: "Competitive CTF",
+      details: "Placed Top 20 solving reverse engineering, forensics, web exploitation, and binary challenges.",
+    },
+    {
+      id: "ach-03",
+      title: "HTB Global Cyber Skills Benchmark 2025",
+      category: "CTF",
+      rankOrStatus: "Top 130",
+      period: "2025",
+      details: "Ranked Top 130 globally across multi-domain Hack The Box benchmark challenges.",
+    },
+    {
+      id: "ach-04",
+      title: "HTB Operation Blackout",
+      category: "CTF",
+      rankOrStatus: "#135 / 769",
+      period: "2025",
+      details: "Placed #135 out of 769 competing teams/players in Hack The Box Operation Blackout.",
+    },
+    {
+      id: "ach-05",
+      title: "BearCTF 2025",
+      category: "CTF",
+      rankOrStatus: "#92",
+      period: "2025",
+      details: "Secured #92 overall placement across practical jeopardy CTF categories.",
+    },
+    {
+      id: "ach-06",
+      title: "TryHackMe Platform Ranking",
+      category: "Platform",
+      rankOrStatus: "Top 4%",
+      period: "Active",
+      details: "Maintained Top 4% global ranking on TryHackMe alongside Jr. Penetration Tester, SOC Level 1, and Pre Security completions.",
+    },
+  ] as CompetitiveAchievement[],
 };

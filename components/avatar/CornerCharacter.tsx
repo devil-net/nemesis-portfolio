@@ -13,6 +13,7 @@ export default function CornerCharacter() {
   const [mouseLook, setMouseLook] = useState({ x: 0, y: 0 });
   const [isAlerted, setIsAlerted] = useState(false);
   const [introPlaying, setIntroPlaying] = useState(false);
+  const [rotationDeg, setRotationDeg] = useState(0);
 
   const bubbleTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -77,6 +78,45 @@ export default function CornerCharacter() {
     setIsAlerted(true);
     const timer = setTimeout(() => setIsAlerted(false), 800);
     return () => clearTimeout(timer);
+  }, [pathname]);
+
+  // 3b. Scroll-Driven Rotation ONLY on pages where vertical scroll is available (never on /profile)
+  useEffect(() => {
+    const updateRotationFromScroll = () => {
+      if (typeof window === "undefined") return;
+      if (pathname === "/profile") {
+        setRotationDeg(0);
+        return;
+      }
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll <= 20) {
+        setRotationDeg(0);
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      setRotationDeg(progress * 360);
+    };
+
+    updateRotationFromScroll();
+    const initTimer = setTimeout(updateRotationFromScroll, 180);
+
+    window.addEventListener("scroll", updateRotationFromScroll, { passive: true });
+    window.addEventListener("resize", updateRotationFromScroll, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && document.body) {
+      resizeObserver = new ResizeObserver(updateRotationFromScroll);
+      resizeObserver.observe(document.body);
+    }
+
+    return () => {
+      clearTimeout(initTimer);
+      window.removeEventListener("scroll", updateRotationFromScroll);
+      window.removeEventListener("resize", updateRotationFromScroll);
+      resizeObserver?.disconnect();
+    };
   }, [pathname]);
 
   // 4. Click Playful Animation & Speech Bubble
@@ -251,24 +291,6 @@ export default function CornerCharacter() {
       className="fixed top-3 right-3 sm:top-5 sm:right-6 z-40 select-none pointer-events-auto flex items-start space-x-6 sm:space-x-8 transition-transform duration-300"
       aria-label="Animated Corner Character"
     >
-      <style jsx global>{`
-        /* Pure horizontal revolve without any tilt */
-        @keyframes slowPillarRevolve {
-          0% {
-            transform: rotateY(0deg);
-          }
-          100% {
-            transform: rotateY(360deg);
-          }
-        }
-        .animate-slow-revolve {
-          animation: slowPillarRevolve 16s linear infinite;
-        }
-        .pause-on-hover:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
-
       {/* Handwritten Label with Curved Arrow - Moved further left to prevent any overlap */}
       <div className="hidden md:flex flex-col items-end pt-1.5 pr-2 pointer-events-none opacity-90 transition-opacity">
         <div className="flex items-center space-x-1.5 text-right font-mono text-[11px] leading-tight text-[#EDEDEF]">
@@ -332,13 +354,12 @@ export default function CornerCharacter() {
         }}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* The 4-Sided Revolving Pillar: Slim, Sharp-Edged, Pure Horizontal Spin */}
+        {/* The 4-Sided Pillar: Stable when idle or non-scrollable (/profile), rotates smoothly with scroll when available */}
         <div
-          className={`relative w-[96px] h-[158px] animate-slow-revolve pause-on-hover transition-transform duration-300 ${
-            isClicked ? "scale-90" : ""
-          }`}
+          className="relative w-[96px] h-[158px] transition-transform duration-150 ease-out"
           style={{
             transformStyle: "preserve-3d",
+            transform: `rotateY(${rotationDeg}deg) ${isClicked ? "scale(0.9)" : "scale(1)"}`,
           }}
         >
           {/* ========================================================= */}

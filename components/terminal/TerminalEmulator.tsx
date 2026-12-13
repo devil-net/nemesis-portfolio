@@ -246,7 +246,7 @@ export default function TerminalEmulator({
               elements: (
                 <div className="text-xs text-[#BEBCB6] space-y-1">
                   <div>Operative: Dhanush Gurudu (Nemesis)</div>
-                  <div>Status: National Forensic Sciences University (CGPA 8.36/10)</div>
+                  <div>Status: National Forensic Sciences University, Delhi (CGPA 8.07)</div>
                   <div>Run &apos;cd profile/&apos; or &apos;cd projects/&apos; to view complete files.</div>
                 </div>
               ),

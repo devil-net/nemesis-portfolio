@@ -1,39 +1,21 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { portfolioData, Project } from "@/portfolioData";
-import { 
-  Github, 
-  ExternalLink, 
-  Image as ImageIcon, 
-  X, 
-  Volume2, 
-  VolumeX, 
-  ChevronUp, 
-  ChevronDown,
-  ShieldAlert,
-  Terminal,
-  Code2,
-  ArrowRight
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { portfolioData } from "@/portfolioData";
+import {
+  Github,
+  ExternalLink,
+  Image as ImageIcon,
+  X,
+  Volume2,
+  VolumeX,
+  ArrowRight,
+  FileText,
 } from "lucide-react";
 
-// Project Screenshots Mapping
-const PROJECT_SCREENSHOTS: Record<string, string[]> = {
-  "proj-02": [
-    "/projects/byteshark/Screenshot 2026-09-07 005249.png",
-    "/projects/byteshark/Screenshot 2026-09-07 005258.png",
-    "/projects/byteshark/Screenshot 2026-09-07 005304.png",
-    "/projects/byteshark/Screenshot 2026-09-07 005314.png",
-  ],
-  "proj-05": [
-    "/projects/hidden bytes/Screenshot 2026-09-04 170724.png",
-    "/projects/hidden bytes/Screenshot 2026-09-04 184923.png",
-    "/projects/hidden bytes/Screenshot 2026-09-04 185030.png",
-    "/projects/hidden bytes/Screenshot 2026-09-04 190350.png",
-  ],
-};
-
-// Tactical background codes
+// Tactical theme accents indexed per project order
 const PROJECT_THEMES = [
   { gradient: "from-[#1a120b] via-[#0f0e13] to-[#0a0a0c]", accent: "#EA580C", code: "0xPROTO-01" },
   { gradient: "from-[#0d161d] via-[#0f0e13] to-[#0a0a0c]", accent: "#0284C7", code: "0xSHARK-02" },
@@ -44,6 +26,7 @@ const PROJECT_THEMES = [
 ];
 
 export default function ProjectsPage() {
+  const router = useRouter();
   const projects = portfolioData.projects;
   const [activeIndex, setActiveIndex] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(true);
@@ -63,40 +46,65 @@ export default function ProjectsPage() {
     if (turnAudioRef.current) turnAudioRef.current.volume = 0.45;
   }, []);
 
-  const playHoverSound = () => {
+  const playHoverSound = useCallback(() => {
     if (!audioEnabled || !hoverAudioRef.current) return;
     try {
       hoverAudioRef.current.currentTime = 0;
       hoverAudioRef.current.play().catch(() => {});
     } catch {}
-  };
+  }, [audioEnabled]);
 
-  const playTurnSound = () => {
+  const playTurnSound = useCallback(() => {
     if (!audioEnabled || !turnAudioRef.current) return;
     try {
       turnAudioRef.current.currentTime = 0;
       turnAudioRef.current.play().catch(() => {});
     } catch {}
-  };
+  }, [audioEnabled]);
 
-  const changeProject = (newIndex: number) => {
-    if (newIndex === activeIndex || newIndex < 0 || newIndex >= projects.length) return;
-    playTurnSound();
-    setActiveIndex(newIndex);
-  };
+  const changeProject = useCallback(
+    (newIndex: number) => {
+      if (newIndex === activeIndex || newIndex < 0 || newIndex >= projects.length) return;
+      playTurnSound();
+      setActiveIndex(newIndex);
+    },
+    [activeIndex, projects.length, playTurnSound]
+  );
 
-  // Keyboard navigation (Arrow keys)
+  const openProjectDossier = useCallback(
+    (slug: string) => {
+      playTurnSound();
+      router.push(`/projects/${slug}`);
+    },
+    [playTurnSound, router]
+  );
+
+  // Keyboard navigation (Arrow keys to flip, Enter to open active dossier, Esc to close modal)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (activeModalImage) {
+        if (e.key === "Escape") setActiveModalImage(null);
+        return;
+      }
+
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
         changeProject((activeIndex + 1) % projects.length);
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
         changeProject((activeIndex - 1 + projects.length) % projects.length);
+      } else if (e.key === "Enter") {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === "A" || tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA") return;
+        const targetProj = projects[activeIndex];
+        if (targetProj) {
+          openProjectDossier(targetProj.slug);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeIndex]);
+  }, [activeIndex, activeModalImage, changeProject, openProjectDossier, projects]);
 
   // Mouse wheel listener on center card deck with 400ms debounce
   const handleWheelOnDeck = (e: React.WheelEvent) => {
@@ -129,8 +137,9 @@ export default function ProjectsPage() {
   }, [activeIndex]);
 
   const activeProject = projects[activeIndex];
-  const activeTheme = PROJECT_THEMES[activeIndex % PROJECT_THEMES.length];
-  const screenshots = PROJECT_SCREENSHOTS[activeProject.id] || [];
+  const screenshots = activeProject.gallery
+    .filter((item) => !item.isPlaceholder && Boolean(item.src))
+    .map((item) => item.src as string);
 
   return (
     <div className="relative min-h-screen w-full flex flex-col justify-between px-6 sm:px-12 py-6 overflow-hidden select-none">
@@ -147,9 +156,9 @@ export default function ProjectsPage() {
         </div>
 
         {/* Center: Instruction indicator */}
-        <div className="hidden md:flex items-center space-x-2 text-[11px] font-mono text-white/40">
+        <div className="hidden md:flex items-center space-x-2 text-xs font-mono text-white/55">
           <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
-          <span>SCROLL CENTER CARD OR CLICK DIAGONAL PAGES TO FLIP</span>
+          <span>SCROLL TO FLIP PAGES // CLICK ACTIVE CARD TO OPEN DOSSIER</span>
         </div>
 
         {/* Right: Working Audio Toggle */}
@@ -183,34 +192,34 @@ export default function ProjectsPage() {
           <div className="space-y-5">
             {/* Category Tag */}
             <div>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-orange-400 block mb-1">
+              <span className="text-xs uppercase font-mono tracking-widest text-orange-400 block mb-1">
                 Classification
               </span>
-              <p className="text-sm font-sans font-bold text-white tracking-wide">
+              <p className="text-base font-sans font-bold text-white tracking-wide">
                 {activeProject.category}
               </p>
             </div>
 
             {/* Subtitle / Focus */}
             <div>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-white/40 block mb-1">
+              <span className="text-xs uppercase font-mono tracking-widest text-white/50 block mb-1">
                 Objective
               </span>
-              <p className="text-sm font-mono text-[#D4D4D8] leading-relaxed">
+              <p className="text-base font-sans text-[#E4E4E7] leading-relaxed">
                 {activeProject.subtitle}
               </p>
             </div>
 
             {/* Key Capabilities */}
             <div>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-white/40 block mb-1.5">
+              <span className="text-xs uppercase font-mono tracking-widest text-white/50 block mb-1.5">
                 Execution
               </span>
-              <ul className="space-y-1.5 text-xs font-mono text-white/70">
+              <ul className="space-y-2 text-sm font-sans text-[#D4D4D8]">
                 {activeProject.highlights.map((feat, i) => (
                   <li key={i} className="flex items-start space-x-2">
-                    <span className="text-orange-500 mt-0.5">›</span>
-                    <span className="leading-snug">{feat}</span>
+                    <span className="text-orange-500 mt-0.5 font-mono">›</span>
+                    <span className="leading-relaxed">{feat}</span>
                   </li>
                 ))}
               </ul>
@@ -218,14 +227,14 @@ export default function ProjectsPage() {
 
             {/* Tech Stack Pills */}
             <div>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-white/40 block mb-1.5">
+              <span className="text-xs uppercase font-mono tracking-widest text-white/50 block mb-1.5">
                 Toolchain
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {activeProject.technologies.map((tech, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/5 border border-white/10 text-white/80"
+                    className="px-2.5 py-1 rounded text-xs font-mono bg-white/5 border border-white/10 text-white/85"
                   >
                     {tech}
                   </span>
@@ -261,19 +270,31 @@ export default function ProjectsPage() {
             )}
           </div>
 
-          {/* Bottom Left: Huge Huyml-Style Editorial Counter */}
-          <div className="pt-4 border-t border-white/5">
-            <span className="text-[10px] uppercase tracking-widest text-white/40 block pb-1 font-mono">
-              Selected Work
-            </span>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-6xl sm:text-7xl font-sans font-black tracking-tight text-white">
-                {String(activeIndex + 1).padStart(2, "0")}
+          {/* Bottom Left: Huge Huyml-Style Editorial Counter + Open Dossier CTA */}
+          <div className="pt-4 border-t border-white/5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-[10px] uppercase tracking-widest text-white/40 block pb-1 font-mono">
+                Selected Work
               </span>
-              <span className="text-xl font-mono text-white/30">
-                /{String(projects.length).padStart(2, "0")}
-              </span>
+              <div className="flex items-baseline space-x-2">
+                <span className="text-6xl sm:text-7xl font-sans font-black tracking-tight text-white">
+                  {String(activeIndex + 1).padStart(2, "0")}
+                </span>
+                <span className="text-xl font-mono text-white/30">
+                  /{String(projects.length).padStart(2, "0")}
+                </span>
+              </div>
             </div>
+
+            <Link
+              href={`/projects/${activeProject.slug}`}
+              onClick={() => playTurnSound()}
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-mono text-xs font-bold tracking-wider transition-all shadow-lg shadow-orange-950/40"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>OPEN DOSSIER</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
 
@@ -330,12 +351,27 @@ export default function ProjectsPage() {
             return (
               <div
                 key={proj.id}
+                role="button"
+                tabIndex={isCenter ? 0 : -1}
+                aria-label={
+                  isCenter
+                    ? `Open project dossier for ${proj.title}`
+                    : `Select ${proj.title}`
+                }
                 onClick={() => {
                   if (!isCenter) changeProject(idx);
+                  else openProjectDossier(proj.slug);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (!isCenter) changeProject(idx);
+                    else openProjectDossier(proj.slug);
+                  }
                 }}
                 className={`absolute w-full max-w-[420px] aspect-[4/5] rounded-3xl p-7 flex flex-col justify-between transition-all duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] border ${
                   isCenter
-                    ? "border-white/20 shadow-2xl ring-1 ring-orange-500/20"
+                    ? "border-white/20 hover:border-orange-500/70 shadow-2xl ring-1 ring-orange-500/20 cursor-pointer group"
                     : "border-white/10 shadow-xl hover:border-orange-500/50 cursor-pointer"
                 }`}
                 style={{
@@ -373,7 +409,7 @@ export default function ProjectsPage() {
                   </div>
 
                   {/* Prominent Bold Title */}
-                  <h2 className="text-3xl sm:text-4xl font-sans font-black tracking-tight text-white leading-tight uppercase">
+                  <h2 className="text-3xl sm:text-4xl font-sans font-black tracking-tight text-white group-hover:text-orange-400 transition-colors leading-tight uppercase">
                     {proj.title}
                   </h2>
 
@@ -381,13 +417,30 @@ export default function ProjectsPage() {
                     {proj.subtitle}
                   </p>
 
-                  {/* Graphical Matrix Scanline Indicator */}
-                  <div className="pt-2 flex justify-center space-x-1.5 opacity-60">
-                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
-                    <span className="w-8 h-1.5 rounded-full bg-white/20" />
-                    <span className="w-12 h-1.5 rounded-full bg-orange-500/40" />
-                    <span className="w-4 h-1.5 rounded-full bg-white/20" />
-                  </div>
+                  {/* Explicit Case File Trigger Pill */}
+                  {isCenter ? (
+                    <div className="pt-2 flex justify-center">
+                      <Link
+                        href={`/projects/${proj.slug}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playTurnSound();
+                        }}
+                        className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/40 group-hover:bg-orange-600 group-hover:border-orange-500 text-orange-400 group-hover:text-white text-[10px] font-mono font-bold tracking-widest uppercase transition-all"
+                      >
+                        <span>OPEN CASE FILE</span>
+                        <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                      </Link>
+                    </div>
+                  ) : (
+                    /* Graphical Matrix Scanline Indicator */
+                    <div className="pt-2 flex justify-center space-x-1.5 opacity-60">
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                      <span className="w-8 h-1.5 rounded-full bg-white/20" />
+                      <span className="w-12 h-1.5 rounded-full bg-orange-500/40" />
+                      <span className="w-4 h-1.5 rounded-full bg-white/20" />
+                    </div>
+                  )}
                 </div>
 
                 {/* Card Bottom Links */}
@@ -439,8 +492,20 @@ export default function ProjectsPage() {
               <div
                 key={project.id}
                 data-project-idx={idx}
+                role="button"
+                tabIndex={0}
                 onMouseEnter={() => playHoverSound()}
-                onClick={() => changeProject(idx)}
+                onClick={() => {
+                  if (isActive) openProjectDossier(project.slug);
+                  else changeProject(idx);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (isActive) openProjectDossier(project.slug);
+                    else changeProject(idx);
+                  }
+                }}
                 className={`cursor-pointer transition-all duration-300 py-3 px-3 rounded-xl text-left group ${
                   isActive
                     ? "bg-white/5 border-l-2 border-orange-500 opacity-100 translate-x-1"
@@ -448,20 +513,32 @@ export default function ProjectsPage() {
                 }`}
               >
                 {/* Category & Index */}
-                <div className="text-[10px] font-mono tracking-widest uppercase text-white/50 mb-1 flex items-center justify-between">
+                <div className="text-xs font-mono tracking-widest uppercase text-white/55 mb-1 flex items-center justify-between">
                   <span>0{idx + 1} // {project.category}</span>
-                  {isActive && <ArrowRight className="w-3 h-3 text-orange-500 animate-pulse" />}
+                  {isActive && (
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        playTurnSound();
+                      }}
+                      className="inline-flex items-center space-x-1 text-orange-400 hover:text-orange-300 font-bold"
+                    >
+                      <span>VIEW DOSSIER</span>
+                      <ArrowRight className="w-3.5 h-3.5 animate-pulse" />
+                    </Link>
+                  )}
                 </div>
 
                 {/* Project Title */}
-                <h3 className={`text-base font-sans font-bold uppercase tracking-wide transition-colors ${
-                  isActive ? "text-white" : "text-white/60 group-hover:text-white"
+                <h3 className={`text-lg font-sans font-bold uppercase tracking-wide transition-colors ${
+                  isActive ? "text-white" : "text-white/65 group-hover:text-white"
                 }`}>
                   {project.title}
                 </h3>
 
                 {/* Subtitle brief */}
-                <p className="text-[11px] font-mono text-white/40 line-clamp-1 mt-0.5">
+                <p className="text-xs sm:text-[13px] font-sans text-white/55 line-clamp-1 mt-0.5">
                   {project.subtitle}
                 </p>
               </div>
@@ -471,9 +548,9 @@ export default function ProjectsPage() {
       </main>
 
       {/* 3. Footer Hint */}
-      <footer className="relative z-20 flex items-center justify-between border-t border-white/5 pt-4 text-[10px] font-mono text-white/40">
+      <footer className="relative z-20 flex items-center justify-between border-t border-white/5 pt-4 text-xs font-mono text-white/50">
         <div className="flex items-center space-x-2">
-          <span>USE ARROW KEYS [↑ / ↓] OR WHEEL TO FLIP PAGES</span>
+          <span>KEYS [↑ / ↓] OR WHEEL TO FLIP • [ENTER] OR CLICK ACTIVE CARD FOR FULL DOSSIER</span>
         </div>
         <div className="flex items-center space-x-4">
           <span>TOTAL MISSIONS: {projects.length}</span>

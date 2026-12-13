@@ -18,7 +18,7 @@ const Lanyard = dynamic(() => import("@/components/reactbits/Lanyard"), {
 export default function LanyardWrapper() {
   return (
     // Free-floating container with no enclosing boxes or borders
-    <div className="relative w-full h-[620px] pointer-events-auto select-none">
+    <div className="relative w-full h-[480px] sm:h-[500px] pointer-events-auto select-none">
       {/* Floating Tactical HUD Tag */}
       <div className="absolute top-2 left-0 right-0 z-10 flex items-center justify-between px-2 text-xs font-mono pointer-events-none select-none opacity-80">
         <div className="flex items-center space-x-1.5">

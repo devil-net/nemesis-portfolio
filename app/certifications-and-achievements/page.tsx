@@ -14,18 +14,19 @@ import {
   Eye, 
   X,
   Sparkles,
-  ChevronDown
+  ChevronDown,
+  Trophy,
+  BadgeCheck
 } from "lucide-react";
 import { TacticalAudio } from "@/lib/utils";
 
-// PDF Certificate file mapping
+// PDF Certificate file mapping aligned to updated treasureMapMilestones
 const CERT_PDFS: Record<string, string> = {
   "mile-01": "/certificates/delloit simulation.pdf",
   "mile-02": "/certificates/mcp.pdf",
   "mile-03": "/certificates/Introduction to Network Analysis-course.pdf",
-  "mile-04": "/certificates/Introduction to OSINT-course.pdf",
-  "mile-05": "/certificates/solution architect.pdf",
-  "mile-06": "/certificates/pre security.pdf",
+  "mile-04": "/certificates/solution architect.pdf",
+  "mile-05": "/certificates/pre security.pdf",
   "mile-07": "/certificates/chatgpt.pdf",
 };
 
@@ -39,7 +40,7 @@ const CAT_IDLE_MESSAGES = [
 ];
 
 export default function CertificationsAchievementsPage() {
-  const { treasureMapMilestones } = portfolioData;
+  const { treasureMapMilestones, resumeCertifications, competitiveAchievements } = portfolioData;
   const [selectedMilestone, setSelectedMilestone] = useState<CertificationMilestone | null>(null);
   const [activeCertPdf, setActiveCertPdf] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -128,8 +129,8 @@ export default function CertificationsAchievementsPage() {
           <h1 className="text-3xl font-sans font-bold text-text-primary">
             TREASURE MAP TRAIL & CERTIFICATES
           </h1>
-          <p className="text-xs font-mono text-text-secondary">
-            Winding SVG Trail • Accompanied by Nemesis Terminal Cat • Deloitte, Anthropic MCP, Security Blue Team & AWS
+          <p className="text-sm font-mono text-text-secondary">
+            Winding SVG Trail • TryHackMe (Jr. Pentester, SOC L1, Pre Security) • Blue Team Junior Analyst • Claude Academy MCP • CTF &amp; SIH Honors
           </p>
         </div>
 
@@ -378,15 +379,15 @@ export default function CertificationsAchievementsPage() {
                     </span>
                   </div>
 
-                  <h3 className="font-sans font-bold text-base text-text-primary group-hover:text-orange-400 transition-colors">
+                  <h3 className="font-sans font-bold text-lg text-text-primary group-hover:text-orange-400 transition-colors">
                     {m.title}
                   </h3>
 
-                  <div className="text-xs font-mono text-text-secondary">
+                  <div className="text-sm font-mono text-text-secondary">
                     {m.issuer} • <span className="text-text-primary">{m.issueDate}</span>
                   </div>
 
-                  <p className="text-xs font-sans text-text-secondary leading-relaxed pt-1">
+                  <p className="text-sm font-sans text-[#D4D4D8] leading-relaxed pt-1">
                     {m.details}
                   </p>
                 </div>
@@ -440,6 +441,91 @@ export default function CertificationsAchievementsPage() {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* COMPETITIVE ACHIEVEMENTS & CTF RANKINGS */}
+      <div className="space-y-4 pt-4">
+        <div className="flex items-center space-x-2 text-sm font-mono text-tactical-orange font-bold">
+          <Trophy className="w-4 h-4" />
+          <span>COMPETITIVE ACHIEVEMENTS &amp; CTF LEADERBOARD // VERIFIED STANDINGS</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {competitiveAchievements.map((ach) => (
+            <div
+              key={ach.id}
+              className="p-5 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 border-l-2 border-l-orange-500 space-y-2.5 flex flex-col justify-between"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="px-2.5 py-0.5 rounded bg-orange-500/15 border border-orange-500/35 text-orange-400 font-bold uppercase">
+                    {ach.rankOrStatus}
+                  </span>
+                  <span className="text-text-secondary">
+                    {ach.category} • {ach.period}
+                  </span>
+                </div>
+                <h3 className="font-sans font-bold text-lg text-white">
+                  {ach.title}
+                </h3>
+                <p className="text-sm font-sans text-[#D4D4D8] leading-relaxed">
+                  {ach.details}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* COMPLETE RESUME CERTIFICATIONS DIRECTORY */}
+      <div className="space-y-4 pt-4">
+        <div className="flex items-center space-x-2 text-sm font-mono text-tactical-orange font-bold">
+          <BadgeCheck className="w-4 h-4" />
+          <span>COMPLETE CERTIFICATIONS LEDGER // {resumeCertifications.length} CREDENTIALS</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {resumeCertifications.map((cert) => (
+            <div
+              key={`${cert.name}-${cert.issuer}`}
+              className="p-4 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="font-sans font-bold text-sm sm:text-base text-white truncate">
+                  {cert.name}
+                </div>
+                <div className="font-mono text-xs text-text-secondary">
+                  {cert.issuer}
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-1.5 flex-shrink-0">
+                {cert.pdf && (
+                  <a
+                    href={cert.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => TacticalAudio.playRadarPing()}
+                    className="px-2.5 py-1 rounded bg-orange-500/15 hover:bg-orange-600 border border-orange-500/40 text-orange-400 hover:text-white font-mono text-xs font-bold transition-colors"
+                  >
+                    PDF
+                  </a>
+                )}
+                {cert.verifyUrl && (
+                  <a
+                    href={cert.verifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-1.5 rounded bg-white/5 hover:text-orange-400 border border-white/10 text-text-secondary transition-colors"
+                    title="Verify Online"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

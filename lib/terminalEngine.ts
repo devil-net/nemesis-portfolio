@@ -33,7 +33,7 @@ export const DIRECTORY_METADATA: Record<string, { label: string; desc: string; r
   },
   "technical-skills/": {
     label: "technical-skills/",
-    desc: "The One Piece World Tree (Upper Canopy vs Underground Roots)",
+    desc: "Skill Domain Web Chart & Engineering Capabilities Matrix",
     route: "/technical-skills",
   },
   "certifications-and-achievements/": {

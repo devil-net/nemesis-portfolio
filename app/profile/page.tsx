@@ -3,20 +3,16 @@
 import React, { useState } from "react";
 import { portfolioData } from "@/portfolioData";
 import LanyardWrapper from "@/components/3d/LanyardWrapper";
+import TacticalPassport from "@/components/profile/TacticalPassport";
 import DecryptedText from "@/components/reactbits/DecryptedText";
 import { 
   Fingerprint, 
   FileText, 
-  Download, 
   Lock, 
   Unlock, 
   CheckCircle2, 
   Eye, 
-  Key,
-  ShieldCheck,
-  Cpu,
-  Terminal,
-  Activity
+  Key
 } from "lucide-react";
 import { TacticalAudio } from "@/lib/utils";
 
@@ -40,7 +36,7 @@ export default function ProfilePage() {
           <h1 className="text-2xl sm:text-3xl font-sans font-bold text-text-primary tracking-tight">
             CLASSIFIED RAW OPERATIVE DOSSIER
           </h1>
-          <p className="text-xs font-mono text-text-secondary">
+          <p className="text-sm font-mono text-text-secondary">
             Intelligence Agency Personnel File • ctOS Breached • Cyber Warfare & Forensic Defense
           </p>
         </div>
@@ -57,17 +53,6 @@ export default function ProfilePage() {
             {unredacted ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
             <span>{unredacted ? "RE-REDACT DOSSIER" : "HOVER / DECRYPT CIPHER"}</span>
           </button>
-
-          <a
-            href="/certificates/temp resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => TacticalAudio.playTerminalBeep(880, 0.05)}
-            className="px-3.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-mono font-medium flex items-center space-x-1.5 transition-colors shadow-lg shadow-orange-900/20"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>DOWNLOAD RAW RESUME</span>
-          </a>
         </div>
       </div>
 
@@ -109,30 +94,30 @@ export default function ProfilePage() {
             </div>
 
             {/* Operative Header Info: Seamless Open Layout without Clunky Boxes */}
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono mb-6">
+            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-mono mb-6">
               <div className="border-l-2 border-l-orange-500/70 pl-3 py-1">
-                <div className="text-text-secondary text-[10px] uppercase tracking-wider">LEGAL IDENTITY</div>
-                <div className="text-text-primary text-base font-bold font-sans">
+                <div className="text-text-secondary text-xs uppercase tracking-wider">LEGAL IDENTITY</div>
+                <div className="text-text-primary text-lg font-bold font-sans">
                   {operative.legalName}
                 </div>
               </div>
 
               <div className="border-l-2 border-l-orange-500/70 pl-3 py-1">
-                <div className="text-text-secondary text-[10px] uppercase tracking-wider">TACTICAL CODENAME</div>
-                <div className="text-orange-500 text-base font-bold font-mono">
+                <div className="text-text-secondary text-xs uppercase tracking-wider">TACTICAL CODENAME</div>
+                <div className="text-orange-500 text-lg font-bold font-mono">
                   {operative.codename}
                 </div>
               </div>
 
               <div className="border-l-2 border-l-white/20 pl-3 py-1">
-                <div className="text-text-secondary text-[10px] uppercase tracking-wider">OPERATIONAL ROLE</div>
+                <div className="text-text-secondary text-xs uppercase tracking-wider">OPERATIONAL ROLE</div>
                 <div className="text-text-primary font-bold">
                   {operative.role}
                 </div>
               </div>
 
               <div className="border-l-2 border-l-white/20 pl-3 py-1">
-                <div className="text-text-secondary text-[10px] uppercase tracking-wider">LOCATION BASE</div>
+                <div className="text-text-secondary text-xs uppercase tracking-wider">LOCATION BASE</div>
                 <div className="text-text-primary font-bold">
                   {operative.location} • <span className="text-orange-500">ACTIVE SHELL</span>
                 </div>
@@ -141,15 +126,15 @@ export default function ProfilePage() {
 
             {/* Classified Biography with Watch Dogs Decrypted Flow */}
             <div className="relative z-10 space-y-3 mb-6">
-              <div className="flex items-center space-x-2 text-xs font-mono text-orange-500 font-bold border-b border-white/5 pb-1">
-                <FileText className="w-3.5 h-3.5" />
+              <div className="flex items-center space-x-2 text-xs sm:text-sm font-mono text-orange-500 font-bold border-b border-white/5 pb-1.5">
+                <FileText className="w-4 h-4" />
                 <span>OPERATIVE EXECUTIVE SUMMARY</span>
               </div>
 
-              <div className="text-xs sm:text-sm font-sans leading-relaxed text-text-primary space-y-3">
+              <div className="text-sm sm:text-base font-sans leading-relaxed text-text-primary space-y-3.5">
                 <p>
                   <DecryptedText
-                    text="Dhanush Gurudu is an elite Computer Science and Cyber Security engineer pursuing B.Tech at the National Forensic Sciences University (NFSU), maintaining a top-tier academic score of CGPA 8.36 / 10."
+                    text="Dhanush Gurudu is a Computer Science and Cyber Security undergraduate at the National Forensic Sciences University (NFSU), Delhi (2024–2029, CGPA 8.07). Approaches cybersecurity with a curiosity-driven, hands-on mindset: understand how systems work, question how they can fail, and learn by investigating those weaknesses."
                     animateOn="view"
                     speed={20}
                     className="text-text-primary font-medium"
@@ -158,7 +143,7 @@ export default function ProfilePage() {
                 </p>
 
                 <p className="text-text-secondary font-dossier leading-relaxed">
-                  Operative specializes in digital forensics, offensive vulnerability research, and systems engineering. Conducts active research into{" "}
+                  Actively participates in CTFs (Redfox CTF Top 20, HTB Benchmark Top 130, BearCTF #92, TryHackMe Top 4%) and hackathons (SIH Internal Shortlisted 2025 &amp; 2026), exploring{" "}
                   <span
                     className={`font-mono transition-all duration-200 ${
                       unredacted
@@ -167,13 +152,13 @@ export default function ProfilePage() {
                     }`}
                     title="Hover to decrypt redacted payload data"
                   >
-                    [ctOS PROTOCOL INJECTION & KERNEL MEMORY HOOKS]
+                    [PENETRATION TESTING, REVERSE ENGINEERING &amp; C2 CONCEPTS]
                   </span>
-                  , binary analysis with Ghidra, PCAP reconstruction in ByteShark, and steganography toolchains in The Hidden Bytes.
+                  , malware analysis, PCAP reconstruction in ByteShark, and steganography toolchains in The Hidden Bytes.
                 </p>
 
                 <p className="text-text-secondary font-dossier leading-relaxed">
-                  Field exercises focus on zero-trust peer-to-peer data transport (
+                  Values experimentation, persistence, and learning through real technical problems over checklists — engineering tools spanning{" "}
                   <span
                     className={`font-mono transition-all duration-200 ${
                       unredacted
@@ -181,27 +166,27 @@ export default function ProfilePage() {
                         : "bg-black text-transparent hover:bg-orange-500/20 hover:text-orange-400 px-1 rounded cursor-pointer"
                     }`}
                   >
-                    [CURVE25519 KEY-EXCHANGE & AES-256-GCM ZERO-KNOWLEDGE STREAM]
+                    [ECDH / AES-256-GCM TRANSPORT &amp; .NET 8 / TSK FORENSIC RECOVERY]
                   </span>
-                  ), memory forensics with Volatility 3, and automated threat triage models with Google AI Studio.
+                  , threat intelligence, APT profiling, and network investigation.
                 </p>
               </div>
             </div>
 
             {/* Research & Tactical Vectors - Seamless Flow */}
             <div className="relative z-10 space-y-3 mb-6">
-              <div className="flex items-center space-x-2 text-xs font-mono text-orange-500 font-bold border-b border-white/5 pb-1">
-                <Eye className="w-3.5 h-3.5" />
+              <div className="flex items-center space-x-2 text-xs sm:text-sm font-mono text-orange-500 font-bold border-b border-white/5 pb-1.5">
+                <Eye className="w-4 h-4" />
                 <span>PRIMARY RESEARCH & ENGINEERING VECTORS</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm font-mono">
                 {operative.researchInterests.map((interest, idx) => (
                   <div
                     key={idx}
-                    className="p-2 border-l border-white/10 hover:border-l-orange-500 transition-colors flex items-center space-x-2"
+                    className="p-2.5 border-l border-white/10 hover:border-l-orange-500 transition-colors flex items-center space-x-2"
                   >
-                    <span className="text-orange-500 text-[10px] font-mono">[{String(idx + 1).padStart(2, '0')}]</span>
+                    <span className="text-orange-500 text-xs font-mono">[{String(idx + 1).padStart(2, '0')}]</span>
                     <span className="text-text-primary hover:text-orange-400 transition-colors">
                       {interest}
                     </span>
@@ -212,15 +197,15 @@ export default function ProfilePage() {
 
             {/* Academic Credentials Verification - Seamless Banner */}
             <div className="relative z-10 p-4 rounded-xl bg-white/[0.02] border-l-2 border-l-orange-500 space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono">
+              <div className="flex items-center justify-between text-xs sm:text-sm font-mono">
                 <span className="text-orange-500 font-bold flex items-center space-x-1.5">
                   <CheckCircle2 className="w-4 h-4 text-orange-500" />
-                  <span>NATIONAL FORENSIC SCIENCES UNIVERSITY (NFSU)</span>
+                  <span>NATIONAL FORENSIC SCIENCES UNIVERSITY (NFSU), DELHI</span>
                 </span>
-                <span className="text-orange-400 font-bold">CGPA: 8.36 / 10</span>
+                <span className="text-orange-400 font-bold">CGPA: 8.07</span>
               </div>
-              <div className="text-[11px] font-mono text-text-secondary leading-relaxed">
-                Bachelor of Technology in Computer Science & Cyber Security (2024 – 2029) • Specialization in Network Defense, Applied Cryptography, Hardware Forensics, and Incident Response.
+              <div className="text-xs sm:text-sm font-sans text-text-secondary leading-relaxed">
+                B.Tech in Computer Science &amp; Cyber Security (2024 – 2029) • Focus in Reverse Engineering, Malware Analysis, Red Teaming, Digital Forensics, Network Analysis, and Cryptography.
               </div>
             </div>
 
@@ -237,9 +222,12 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Right Column (5 cols): React Bits 3D Lanyard ID Badge (Floating Seamlessly) */}
-        <div className="lg:col-span-5 flex justify-center">
+        {/* Right Column (5 cols): React Bits 3D Lanyard ID Badge + Tilted Open Field Passport Below */}
+        <div className="lg:col-span-5 flex flex-col items-center space-y-12 sm:space-y-16">
           <LanyardWrapper />
+          <div className="w-full px-2 sm:px-4 pt-2 pb-6">
+            <TacticalPassport />
+          </div>
         </div>
       </div>
     </div>

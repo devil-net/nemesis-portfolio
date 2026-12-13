@@ -4,6 +4,7 @@ import "./globals.css";
 import TacticalBranchedNav from "@/components/navigation/TacticalBranchedNav";
 import CornerCharacter from "@/components/avatar/CornerCharacter";
 import AsciiRipple from "@/components/reactbits/AsciiRipple";
+import AmbientGlowAura from "@/components/ui/AmbientGlowAura";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -80,13 +81,11 @@ export default function RootLayout({
           </svg>
         </div>
 
-        {/* Global Tactical Background with Radial Dot Grid & Atmospheric Vignette */}
+        {/* Global Tactical Background with Deep Matte Corner Gradients, Subtle Dot Grid & Hero Katana Canvas */}
         <div className="fixed inset-0 pointer-events-none z-0">
-          <div className="absolute inset-0 tactical-dot-grid opacity-50" />
-          {/* Universal React Bits Pro ASCII Ripple Background with Watch Dogs Cyber Lore */}
-          <AsciiRipple cellSize={15} />
-          <div className="absolute inset-0 bg-radial-vignette bg-[radial-gradient(ellipse_at_center,transparent_0%,#0E0E10_88%)] opacity-85" />
-          <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-tactical-orange/5 via-transparent to-transparent pointer-events-none" />
+          <AmbientGlowAura />
+          <div className="absolute inset-0 tactical-dot-grid opacity-20" />
+          <AsciiRipple />
         </div>
 
         {/* Tactical UI Shell */}
